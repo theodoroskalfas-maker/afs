@@ -106,8 +106,7 @@
   <h1>IASIS / AFS Technologies</h1>
   <div class="sub">Πλάνο Υλοποίησης — Zoho Accounting Platform (Zoho Books + myDATA + e-Invoicing)</div>
   <div class="meta">
-    <span>Θεόδωρος Καλφάς</span>
-    <span>16 Εβδομάδες · ~400 ώρες</span>
+    <span>Θεόδωρος Κάλφας</span>
     <span>Zoho One · myDATA ΑΑΔΕ · ENet (Epsilon Net)</span>
     <span>Δεκέμβριος 2026</span>
   </div>
@@ -259,17 +258,16 @@
   <div class="section-title">📋 Αναλυτικό Πλάνο Υλοποίησης — 4 Φάσεις</div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="showPhase(1)">Φάση 1 · Εβδ. 1-4</button>
-    <button class="tab-btn" onclick="showPhase(2)">Φάση 2 · Εβδ. 5-8</button>
-    <button class="tab-btn" onclick="showPhase(3)">Φάση 3 · Εβδ. 9-12</button>
-    <button class="tab-btn" onclick="showPhase(4)">Φάση 4 · Εβδ. 13-16</button>
+    <button class="tab-btn active" onclick="showPhase(1)">Φάση 1</button>
+    <button class="tab-btn" onclick="showPhase(2)">Φάση 2</button>
+    <button class="tab-btn" onclick="showPhase(3)">Φάση 3</button>
+    <button class="tab-btn" onclick="showPhase(4)">Φάση 4</button>
   </div>
 
   <!-- PHASE 1 -->
   <div id="phase-1" class="phase-panel active">
     <div class="phase-header">
       <div class="phase-title">Φάση 1 — Θεμέλια: Zoho Books Setup & CRM Custom Fields</div>
-      <div class="phase-weeks">Εβδομάδες 1–4</div>
     </div>
     <div class="tasks-grid">
       <div class="task">
@@ -368,7 +366,6 @@
   <div id="phase-2" class="phase-panel">
     <div class="phase-header">
       <div class="phase-title">Φάση 2 — Αυτοματισμοί: CRM → Zoho Books Deluge Triggers</div>
-      <div class="phase-weeks">Εβδομάδες 5–8</div>
     </div>
     <div class="tasks-grid">
       <div class="task">
@@ -473,7 +470,6 @@
   <div id="phase-3" class="phase-panel">
     <div class="phase-header">
       <div class="phase-title">Φάση 3 — myDATA API & e-Invoicing (ENet)</div>
-      <div class="phase-weeks">Εβδομάδες 9–12</div>
     </div>
     <div class="tasks-grid">
       <div class="task">
@@ -576,7 +572,6 @@
   <div id="phase-4" class="phase-panel">
     <div class="phase-header">
       <div class="phase-title">Φάση 4 — Analytics, Ιστορικά Δεδομένα, UAT & Go-Live</div>
-      <div class="phase-weeks">Εβδομάδες 13–16</div>
     </div>
     <div class="tasks-grid">
       <div class="task">
@@ -709,57 +704,9 @@
   </div>
 </div>
 
-<!-- OPEN QUESTIONS -->
-<div class="section">
-  <div class="section-title">❓ Ανοιχτά Ερωτήματα — Απαιτούν Απάντηση από IASIS/Λογιστή</div>
-  <div class="questions">
-    <div class="question-item">
-      <div class="q-num">1</div>
-      <div>
-        <div class="q-text">Ποιο είναι το format του «Άρθρου Γενικής Λογιστικής» από το Pylon HRM; (Excel, CSV ή XML;)</div>
-        <div class="q-who">→ IT / HR IASIS · Χρειάζεται για Φάση 2</div>
-      </div>
-    </div>
-    <div class="question-item">
-      <div class="q-num">2</div>
-      <div>
-        <div class="q-text">Θα υπάρχει πρόσβαση στο Pylon για κλειστές χρήσεις μετά το go-live; (Για ιστορικά δεδομένα)</div>
-        <div class="q-who">→ IT / Διοίκηση IASIS · Χρειάζεται για Φάση 4</div>
-      </div>
-    </div>
-    <div class="question-item">
-      <div class="q-num">3</div>
-      <div>
-        <div class="q-text">Αντιστοίχιση: Κατηγορία Δαπάνης IASIS → myDATA category2_x → E3 κωδικός — χρειάζεται συνεδρία με λογιστή</div>
-        <div class="q-who">→ Λογιστής IASIS · Κρίσιμο για Φάση 3 (mapping table)</div>
-      </div>
-    </div>
-    <div class="question-item">
-      <div class="q-num">4</div>
-      <div>
-        <div class="q-text">Credentials sandbox ENet (Epsilon Net) για δοκιμές e-Invoicing;</div>
-        <div class="q-who">→ ENet / AFS Technologies · Χρειάζεται για Φάση 3</div>
-      </div>
-    </div>
-    <div class="question-item">
-      <div class="q-num">5</div>
-      <div>
-        <div class="q-text">Αντιστοίχιση σειρών ΤΕΠ και ΑΣ με myDATA invoiceType — ποιοι τύποι παραστατικών αντιστοιχούν;</div>
-        <div class="q-who">→ Λογιστής IASIS · Χρειάζεται για Φάση 3</div>
-      </div>
-    </div>
-    <div class="question-item">
-      <div class="q-num">6</div>
-      <div>
-        <div class="q-text">Credentials myDATA (Production & Sandbox) — userID + subscriptionKey από ΑΑΔΕ myDATA portal</div>
-        <div class="q-who">→ Λογιστής / Διοίκηση IASIS · Κρίσιμο για Φάσεις 3 & 4</div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <footer>
-  IASIS / AFS Technologies — Zoho Accounting Implementation Plan · Θεόδωρος Καλφάς · Δεκέμβριος 2026<br>
+  IASIS / AFS Technologies — Zoho Accounting Implementation Plan · Θεόδωρος Κάλφας · Δεκέμβριος 2026<br>
   Zoho Books · Zoho CRM · Zoho Creator · Zoho Analytics · myDATA ΑΑΔΕ · ENet (Epsilon Net)
 </footer>
 
