@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module Λογιστήριο — Πεδία & Περιγραφές</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f8f9fb; --bg-alt: #ffffff; --fg: #1a1f36; --fg-secondary: #5e6687;
+  --fg-muted: #8792a9; --accent: #2c3e8f; --accent-light: #eef1fb;
+  --border: #e2e6ef; --surface: #ffffff; --radius: 12px; --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(26,31,54,0.06);
+  --cat1: #2563eb; --cat1-bg: #eff5ff;
+  --cat2: #059669; --cat2-bg: #ecfdf5;
+  --cat3: #d97706; --cat3-bg: #fffbeb;
+  --cat4: #7c3aed; --cat4-bg: #f5f3ff;
+  --cat5: #db2777; --cat5-bg: #fdf2f8;
+  --cat6: #0891b2; --cat6-bg: #ecfeff;
+  --cat7: #65a30d; --cat7-bg: #f7fee7;
+  --cat8: #9333ea; --cat8-bg: #faf5ff;
+  --cat9: #dc2626; --cat9-bg: #fef2f2;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0d1017; --bg-alt: #141820; --fg: #e2e5ed; --fg-secondary: #8b92a8;
+  --fg-muted: #5f6780; --accent: #6b8aff; --accent-light: #1a2240;
+  --border: #252a38; --surface: #181c28;
+  --cat1-bg: #172040; --cat2-bg: #0c2a20; --cat3-bg: #2a1f05;
+  --cat4-bg: #1e1540; --cat5-bg: #2a0f1f; --cat6-bg: #0c2a30;
+  --cat7-bg: #1a2a05; --cat8-bg: #200f30; --cat9-bg: #2a1010;
+}}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.5; }
+.page-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 0.5rem; }
+.page-header p { color: var(--fg-secondary); margin-top: 0.4rem; font-size: 0.88rem; }
+.badge-module { background: var(--accent-light); color: var(--accent); font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 20px; font-family: monospace; }
+.stats-row { display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1.2rem; flex: 1; min-width: 120px; }
+.stat-card .num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.stat-card .lbl { font-size: 0.75rem; color: var(--fg-muted); margin-top: 0.1rem; }
+.export-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.export-bar p { flex: 1; font-size: 0.84rem; color: var(--fg-secondary); }
+.btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: background 0.15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--fg-secondary); }
+.btn-outline:hover { background: var(--bg); }
+.category-block { margin-bottom: 2rem; }
+.cat-header { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1rem; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--border); border-bottom: none; }
+.cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cat-count { margin-left: auto; font-size: 0.75rem; font-weight: 500; opacity: 0.7; }
+.fields-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 var(--radius-sm) var(--radius-sm); overflow: hidden; }
+.fields-table thead th { background: var(--bg-alt); font-size: 0.75rem; font-weight: 600; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 0.6rem 0.9rem; text-align: left; border-bottom: 2px solid var(--border); }
+.fields-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.fields-table tbody tr:last-child { border-bottom: none; }
+.fields-table tbody tr:hover { background: var(--bg); }
+.fields-table td { padding: 0.65rem 0.9rem; vertical-align: top; }
+.td-num { color: var(--fg-muted); font-size: 0.75rem; width: 36px; }
+.td-api { font-family: monospace; font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+.td-name { font-weight: 600; font-size: 0.84rem; white-space: nowrap; }
+.type-badge { display: inline-block; font-size: 0.7rem; font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 20px; background: var(--bg); border: 1px solid var(--border); color: var(--fg-muted); white-space: nowrap; }
+.td-desc { font-size: 0.82rem; color: var(--fg-secondary); line-height: 1.55; }
+.td-obs { width: 120px; }
+.obs-toggle { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; padding: 0.3rem 0.6rem; border-radius: 20px; border: 1px solid var(--border); font-size: 0.75rem; font-weight: 500; color: var(--fg-muted); background: transparent; white-space: nowrap; transition: all 0.15s; }
+.obs-toggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.obs-toggle.has-note { border-color: #f59e0b; color: #d97706; background: #fffbeb; }
+.obs-row { display: none; background: #fffbeb; }
+.obs-row.open { display: table-row; }
+.obs-row td { padding: 0.5rem 0.9rem 0.75rem 2.5rem; }
+.obs-textarea { width: 100%; font-size: 0.82rem; font-family: inherit; padding: 0.5rem 0.75rem; border: 1px solid #f59e0b; border-radius: var(--radius-sm); background: #fff; color: var(--fg); resize: vertical; min-height: 60px; outline: none; }
+.obs-textarea:focus { border-color: #d97706; box-shadow: 0 0 0 2px rgba(217,119,6,0.15); }
+@media (max-width: 768px) {
+  .page-wrap { padding: 1rem; }
+  .fields-table thead th:nth-child(2), .fields-table td:nth-child(2) { display: none; }
+  .fields-table thead th:nth-child(3), .fields-table td:nth-child(3) { display: none; }
+  .td-name { white-space: normal; }
+  .td-api { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<div class="page-header">
+  <h1>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Module: Λογιστήριο
+    <span class="badge-module">Logistirio</span>
+  </h1>
+  <p>Πλήρης λίστα πεδίων του module Λογιστήριο στο IASIS Zoho CRM. Για κάθε πεδίο που χρειάζεται διόρθωση ή διευκρίνιση, πατήστε <strong>✎ Παρατήρηση</strong> και γράψτε το σχόλιό σας. Στο τέλος αντιγράψτε όλες τις παρατηρήσεις.</p>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="num" id="total-fields">90</div><div class="lbl">Συνολικά πεδία</div></div>
+  <div class="stat-card"><div class="num" id="obs-count">0</div><div class="lbl">Παρατηρήσεις</div></div>
+  <div class="stat-card"><div class="num">9</div><div class="lbl">Κατηγορίες</div></div>
+</div>
+
+<div class="export-bar">
+  <p>Συμπληρώστε παρατηρήσεις για πεδία που χρειάζονται διόρθωση, στη συνέχεια αντιγράψτε τα σχόλια για να τα στείλετε.</p>
+  <button class="btn btn-outline" onclick="clearAll()">✕ Καθαρισμός</button>
+  <button class="btn btn-primary" onclick="copyNotes()">📋 Αντιγραφή παρατηρήσεων</button>
+</div>
+
+<!-- ===== CATEGORY 1: Βασικά Στοιχεία ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat1-bg);color:var(--cat1);border-color:var(--cat1)20">
+  <span class="cat-dot" style="background:var(--cat1)"></span>
+  Βασικά Στοιχεία Παραστατικού
+  <span class="cat-count">17 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat1">
+</tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 2: Οικονομικά ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat2-bg);color:var(--cat2);border-color:var(--cat2)20">
+  <span class="cat-dot" style="background:var(--cat2)"></span>
+  Οικονομικά Στοιχεία
+  <span class="cat-count">8 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat2"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 3: Κατηγοριοποίηση ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat3-bg);color:var(--cat3);border-color:var(--cat3)20">
+  <span class="cat-dot" style="background:var(--cat3)"></span>
+  Κατηγοριοποίηση Δαπάνης
+  <span class="cat-count">12 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat3"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 4: Κέντρο Κόστους & Φορέας ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat4-bg);color:var(--cat4);border-color:var(--cat4)20">
+  <span class="cat-dot" style="background:var(--cat4)"></span>
+  Κέντρο Κόστους & Φορέας
+  <span class="cat-count">16 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat4"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 5: Πληρωμή & Εξόφληση ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat5-bg);color:var(--cat5);border-color:var(--cat5)20">
+  <span class="cat-dot" style="background:var(--cat5)"></span>
+  Πληρωμή & Εξόφληση
+  <span class="cat-count">14 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat5"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 6: Προκαταβολές ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat6-bg);color:var(--cat6);border-color:var(--cat6)20">
+  <span class="cat-dot" style="background:var(--cat6)"></span>
+  Προκαταβολές
+  <span class="cat-count">12 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat6"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 7: Επιστροφές ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat7-bg);color:var(--cat7);border-color:var(--cat7)20">
+  <span class="cat-dot" style="background:var(--cat7)"></span>
+  Επιστροφές
+  <span class="cat-count">6 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat7"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 8: Έσοδα ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat8-bg);color:var(--cat8);border-color:var(--cat8)20">
+  <span class="cat-dot" style="background:var(--cat8)"></span>
+  Έσοδα
+  <span class="cat-count">5 πεδία</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat8"></tbody>
+</table>
+</div>
+
+<!-- ===== CATEGORY 9: Λοιπά ===== -->
+<div class="category-block">
+<div class="cat-header" style="background:var(--cat9-bg);color:var(--cat9);border-color:var(--cat9)20">
+  <span class="cat-dot" style="background:var(--cat9)"></span>
+  Λοιπά & Συστήματα
+  <span class="cat-count">σύνολο</span>
+</div>
+<table class="fields-table">
+<thead><tr><th>#</th><th>API Name</th><th>Ελληνική Ονομασία</th><th>Τύπος</th><th>Περιγραφή</th><th>Παρατήρηση</th></tr></thead>
+<tbody id="tbody-cat9"></tbody>
+</table>
+</div>
+
+</div><!-- /page-wrap -->
+
+<script>
+const FIELDS = {
+  cat1: [
+    {api:"Name", name:"Α/Α", type:"Auto Number", desc:"Αυτόματος αύξων αριθμός εγγραφής — δημιουργείται αυτόματα από το σύστημα."},
+    {api:"Arithmos_Parastatikou", name:"Αριθμός Παραστατικού", type:"Number", desc:"Ο αριθμός του παραστατικού (τιμολόγιο, απόδειξη κλπ.) όπως αναγράφεται στο έγγραφο."},
+    {api:"Arithmos_Timologiou_Apodeiksis", name:"Αριθμός Τιμολογίου-Απόδειξης", type:"Number", desc:"Εναλλακτικό πεδίο αριθμού παραστατικού — χρησιμοποιείται όταν υπάρχει ξεχωριστή αρίθμηση τιμολογίου από απόδειξη."},
+    {api:"Hmerominia_Timologiou", name:"Ημερομηνία Τιμολογίου", type:"Date", desc:"Ημερομηνία έκδοσης του παραστατικού, όπως αναγράφεται στο τιμολόγιο."},
+    {api:"Hmerominia_Ekdosis", name:"Ημερομηνία Έκδοσης", type:"Date", desc:"Ημερομηνία έκδοσης (πιθανόν για διαφορετικό τύπο εγγράφου από το τιμολόγιο)."},
+    {api:"Seira", name:"Σειρά", type:"Pick List", desc:"Σειρά παραστατικού (π.χ. Α, Β κλπ.) — ο αλφαβητικός κωδικός σειράς που εκδίδει ο προμηθευτής."},
+    {api:"Eponimia_Ekdoti", name:"ΕΠΩΝΥΜΙΑ ΕΚΔΟΤΗ", type:"Single Line", desc:"Η επωνυμία του προμηθευτή/εκδότη του παραστατικού."},
+    {api:"AFM", name:"ΑΦΜ", type:"Lookup", desc:"ΑΦΜ του εκδότη/προμηθευτή — lookup σε άλλο module με τα στοιχεία των προμηθευτών."},
+    {api:"SCAN", name:"SCAN", type:"Multi Line", desc:"Link ή αναφορά στο σκαναρισμένο αρχείο/PDF του παραστατικού."},
+    {api:"SCAN1", name:"SCAN.", type:"Multi Line", desc:"Δεύτερο scan ή εναλλακτικό αρχείο παραστατικού."},
+    {api:"SCAN_pros_allagi", name:"SCAN προς Αλλαγή", type:"Multiselect", desc:"Ένδειξη ότι το scan χρειάζεται αντικατάσταση — επιλέγεται από τον χρήστη που εντοπίζει πρόβλημα στο αρχείο."},
+    {api:"scan2", name:"Λείπει η πληρωμή στο scan", type:"Boolean", desc:"Ένδειξη (ναι/όχι) ότι στο σκαναρισμένο παραστατικό δεν φαίνεται η απόδειξη πληρωμής."},
+    {api:"Creator_Scan_Uploaded", name:"Creator Scan Uploaded", type:"Boolean", desc:"Ένδειξη ότι ο δημιουργός της εγγραφής έχει ανεβάσει το scan στο σύστημα."},
+    {api:"Eidos_Aitiologia", name:"Είδος-Αιτιολογία", type:"Single Line", desc:"Σύντομη περιγραφή / αιτιολογία της δαπάνης σε ελεύθερο κείμενο."},
+    {api:"Aitiologisi", name:"Αιτιολόγηση", type:"Multi Line", desc:"Αναλυτική αιτιολόγηση της δαπάνης — χρησιμοποιείται για λεπτομερή αιτιολόγηση σε χρηματοδοτούμενα προγράμματα."},
+    {api:"Sxolia", name:"Σχόλια", type:"Multi Line", desc:"Γενικά σχόλια / παρατηρήσεις ελεύθερου κειμένου για την εγγραφή."},
+    {api:"Comments", name:"Comments", type:"Multi Line", desc:"Επιπλέον σχόλια (εσωτερικής χρήσης)."},
+  ],
+  cat2: [
+    {api:"Kathari_Axia", name:"Καθαρή Αξία", type:"Currency", desc:"Ποσό της δαπάνης χωρίς ΦΠΑ."},
+    {api:"FPA", name:"ΦΠΑ", type:"Currency", desc:"Ποσό ΦΠΑ της δαπάνης."},
+    {api:"Sinolo", name:"Σύνολο", type:"Formula", desc:"Αυτόματος υπολογισμός: Καθαρή Αξία + ΦΠΑ."},
+    {api:"Sinoliko_Poso_Timologiou", name:"Συνολικό Ποσό Τιμολογίου", type:"Currency", desc:"Το συνολικό ποσό όπως αναγράφεται στο τιμολόγιο (μπορεί να διαφέρει από το Σύνολο λόγω στρογγυλοποίησης)."},
+    {api:"Exchange_Rate", name:"Exchange Rate", type:"Decimal", desc:"Συναλλαγματική ισοτιμία — χρησιμοποιείται για δαπάνες σε νόμισμα άλλο εκτός EUR."},
+    {api:"Currency", name:"Currency", type:"Pick List", desc:"Νόμισμα στο οποίο αναγράφεται η δαπάνη (EUR, USD κλπ.)."},
+    {api:"field1", name:"Ποσό Αναμονής", type:"Currency", desc:"Ποσό που αναμένεται να πληρωθεί / βρίσκεται σε εκκρεμότητα."},
+    {api:"field2", name:"Ανεξόφλητο ποσό 2025", type:"Currency", desc:"Υπόλοιπο ανεξόφλητου ποσού για το οικονομικό έτος 2025."},
+  ],
+  cat3: [
+    {api:"Katigoria_Dapanis", name:"Κατηγορία Δαπάνης", type:"Pick List", desc:"Κύρια κατηγορία δαπάνης (π.χ. αναλώσιμα, υπηρεσίες, ενοίκιο κλπ.)."},
+    {api:"Katigoria_Eggrafis", name:"Κατηγορία Εγγραφής", type:"Pick List", desc:"Τύπος εγγραφής (δαπάνη, έσοδο, προκαταβολή κλπ.)."},
+    {api:"Logistikos_Kodikos", name:"Λογιστικός Κωδικός", type:"Pick List", desc:"Κωδικός λογιστικού σχεδίου που αντιστοιχεί στη δαπάνη."},
+    {api:"field5", name:"1. ΠΑΓΙΑ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Πάγια περιουσιακά στοιχεία."},
+    {api:"field6", name:"8. ΕΠΙΣΚΕΥΕΣ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Επισκευές και συντηρήσεις."},
+    {api:"field7", name:"11. ΜΕΤΑΚΙΝΗΣΗ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Έξοδα μετακίνησης."},
+    {api:"field8", name:"12. ΕΚΔΗΛΩΣΕΙΣ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Εκδηλώσεις και εκπαίδευση."},
+    {api:"field9", name:"13. ΓΡΑΦΙΚΗ ΥΛΗ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Γραφική ύλη και αναλώσιμα γραφείου."},
+    {api:"field", name:"14. ΔΑΠΑΝΗ ΔΙΑΒΙΩΣΗΣ", type:"Pick List", desc:"Υποκατηγορία δαπάνης: Έξοδα διαβίωσης (τρόφιμα, διαμονή κλπ.)."},
+    {api:"field18", name:"ΓΙΑ ΚΑΤΗΓΟΡΙΑ 27-30", type:"Pick List", desc:"Ειδική κατηγοριοποίηση για δαπάνες κατηγοριών 27-30 (ίσως αφορά συγκεκριμένο λογιστικό σχέδιο)."},
+    {api:"Emmeses", name:"Έμμεσες", type:"Boolean", desc:"Ένδειξη αν η δαπάνη είναι έμμεση (όχι άμεσα χρεώσιμη σε συγκεκριμένο πρόγραμμα/έργο)."},
+    {api:"Europaika", name:"Ευρωπαϊκά", type:"Pick List", desc:"Κατηγορία ευρωπαϊκής χρηματοδότησης ή πρόγραμμα (ΕΣΠΑ, Horizon κλπ.)."},
+  ],
+  cat4: [
+    {api:"Kentro_Kostous", name:"Κέντρο Κόστους", type:"Pick List", desc:"Το Κέντρο Κόστους (υπηρεσία / πρόγραμμα) που βαρύνεται με τη δαπάνη."},
+    {api:"Code_KK", name:"Κωδικός Κέντρου Κόστους", type:"Pick List", desc:"Αριθμητικός / αλφαριθμητικός κωδικός του Κέντρου Κόστους."},
+    {api:"KK_Emmesis", name:"ΚΚ Έμμεσης", type:"Pick List", desc:"Κέντρο Κόστους στο οποίο ανήκει η έμμεση δαπάνη."},
+    {api:"Kentro_Kostous_Epistrofis", name:"Κέντρο Κόστους Επιστροφής", type:"Single Line", desc:"Το ΚΚ στο οποίο αντιστοιχεί η επιστροφή ποσού."},
+    {api:"Kentro_Kostous_Esodou", name:"Κέντρο Κόστους Εσόδων", type:"Pick List", desc:"ΚΚ στο οποίο καταχωρείται το έσοδο."},
+    {api:"Foreas", name:"Φορέας", type:"Single Line", desc:"Ο φορέας χρηματοδότησης ή αρμοδιότητας (π.χ. δήμος, υπουργείο, πρόγραμμα)."},
+    {api:"ergazomenos", name:"Εργαζόμενος", type:"Single Line", desc:"Ο εργαζόμενος που συνδέεται με τη δαπάνη (π.χ. για έξοδα μετακίνησης)."},
+    {api:"Dimos_Metamorfosis", name:"Δήμος Μεταμόρφωσης", type:"Pick List", desc:"Δαπάνη που αφορά συγκεκριμένα τον Δήμο Μεταμόρφωσης."},
+    {api:"Dimos_Neas_Smirnis", name:"Δήμος Νέας Σμύρνης", type:"Pick List", desc:"Δαπάνη που αφορά τον Δήμο Νέας Σμύρνης."},
+    {api:"Dimos_Nea_Philadelfias", name:"Δήμος Νέας Φιλαδέλφειας", type:"Pick List", desc:"Δαπάνη που αφορά τον Δήμο Νέας Φιλαδέλφειας."},
+    {api:"Dimos_Peristeriou", name:"Δήμος Περιστερίου", type:"Pick List", desc:"Δαπάνη που αφορά τον Δήμο Περιστερίου."},
+    {api:"Dimos_Xalkidas", name:"Δήμος Χαλκίδας", type:"Pick List", desc:"Δαπάνη που αφορά τον Δήμο Χαλκίδας."},
+    {api:"field12", name:"Δήμος Θέρμης, Πυλαίας, Κιλκίς", type:"Pick List", desc:"Δαπάνη που αφορά τους Δήμους Θέρμης / Πυλαίας / Κιλκίς."},
+    {api:"field13", name:"Δήμος Χαλανδρίου, Παλλήνης, Μαραθώνα", type:"Pick List", desc:"Δαπάνη που αφορά τους Δήμους Χαλανδρίου / Παλλήνης / Μαραθώνα."},
+    {api:"field17", name:"Δήμος Νέας Ιωνίας Νέας Φιλαδέλφιας", type:"Pick List", desc:"Δαπάνη που αφορά τον Δήμο Νέας Ιωνίας."},
+    {api:"field14", name:"ΚΠΠΑ", type:"Pick List", desc:"Κέντρο Πρωτοβάθμιας Πρόνοιας Αθηνών — δαπάνη που αφορά τον συγκεκριμένο φορέα."},
+  ],
+  cat5: [
+    {api:"Gia_Pliromi", name:"Για Πληρωμή", type:"Boolean", desc:"Ένδειξη ότι το παραστατικό εγκρίθηκε και είναι έτοιμο για εξόφληση."},
+    {api:"Programmatismos_Pliromis", name:"Προγραμματισμός Πληρωμής", type:"Date", desc:"Η προγραμματισμένη ημερομηνία κατά την οποία θα γίνει η πληρωμή."},
+    {api:"Poso_Exoflisis", name:"Ποσό Εξόφλησης", type:"Currency", desc:"Ποσό που εξοφλήθηκε (μπορεί να διαφέρει από το Σύνολο σε μερικές πληρωμές)."},
+    {api:"Imerominia_Eksoflisis", name:"Ημερομηνία Εξόφλησης", type:"Date", desc:"Ημερομηνία κατά την οποία έγινε η πληρωμή."},
+    {api:"Logariasmos_Xreosis", name:"Λογαριασμός Χρέωσης", type:"Pick List", desc:"Τραπεζικός λογαριασμός της εταιρείας από τον οποίο έγινε η πληρωμή."},
+    {api:"Anamoni_Timologiou", name:"Αναμονή Τιμολογίου", type:"Boolean", desc:"Η δαπάνη έχει πληρωθεί αλλά το τιμολόγιο δεν έχει ληφθεί ακόμα."},
+    {api:"Exoflisi_me_Epitagi", name:"Εξόφληση με Επιταγή", type:"Boolean", desc:"Ένδειξη ότι η πληρωμή έγινε με επιταγή."},
+    {api:"Arithmos_Epitagis", name:"Αριθμός Επιταγής", type:"Single Line", desc:"Αριθμός της επιταγής πληρωμής."},
+    {api:"Exoflisi_me_2h_Epitagi", name:"Εξόφληση με 2η Επιταγή", type:"Boolean", desc:"Μέρος της πληρωμής έγινε με δεύτερη επιταγή."},
+    {api:"Arithmos_2hs_Epitagis", name:"Αριθμός 2ης Επιταγής", type:"Single Line", desc:"Αριθμός της δεύτερης επιταγής."},
+    {api:"field3", name:"Πληρωμή με Κάρτα Βασιλόπουλου", type:"Boolean", desc:"Ένδειξη ότι η πληρωμή έγινε με εταιρική κάρτα Βασιλόπουλου."},
+    {api:"field4", name:"ΑΡΙΘΜΟΣ ΚΑΡΤΑΣ ΒΑΣΙΛΟΠΟΥΛΟΥ", type:"Pick List", desc:"Αριθμός / επιλογή της κάρτας Βασιλόπουλου που χρησιμοποιήθηκε."},
+    {api:"IBAN_1", name:"IBAN 1", type:"Single Line", desc:"IBAN τραπεζικού λογαριασμού προμηθευτή (1ος λογαριασμός)."},
+    {api:"IBAN_2", name:"IBAN 2", type:"Single Line", desc:"IBAN τραπεζικού λογαριασμού προμηθευτή (2ος λογαριασμός)."},
+  ],
+  cat6: [
+    {api:"Prokatavoli", name:"Προκαταβολή", type:"Boolean", desc:"Ένδειξη ότι η εγγραφή αφορά προκαταβολή (όχι οριστική δαπάνη)."},
+    {api:"Prokatavoli1", name:"Προκαταβολή.", type:"Currency", desc:"Ποσό αρχικής / 1ης προκαταβολής."},
+    {api:"Poso_Prokatavolis", name:"Ποσό Προκαταβολής", type:"Currency", desc:"Ποσό 1ης προκαταβολής."},
+    {api:"Imerominia_Prokatavaolis", name:"Ημερομηνία Προκαταβολής", type:"Date", desc:"Ημερομηνία καταβολής της 1ης προκαταβολής."},
+    {api:"Logariasmos_Xreosis_Prokatavolis", name:"Λογαριασμός Χρέωσης Προκαταβολής", type:"Pick List", desc:"Τραπεζικός λογαριασμός από τον οποίο δόθηκε η 1η προκαταβολή."},
+    {api:"h2_Prokatavoli", name:"2η Προκαταβολή", type:"Boolean", desc:"Ένδειξη ότι υπάρχει 2η προκαταβολή."},
+    {api:"Poso_2hs_Prokatavolis", name:"Ποσό 2ης Προκαταβολής", type:"Currency", desc:"Ποσό 2ης προκαταβολής."},
+    {api:"Hmerominia_2hs_Prokatavolis", name:"Ημερομηνία 2ης Προκαταβολής", type:"Date", desc:"Ημερομηνία 2ης προκαταβολής."},
+    {api:"Logariasmos_2hs_Prokatavolis", name:"Λογαριασμός 2ης Προκαταβολής", type:"Pick List", desc:"Τραπεζικός λογαριασμός 2ης προκαταβολής."},
+    {api:"h3_Prokatavoli", name:"3η Προκαταβολή", type:"Boolean", desc:"Ένδειξη ότι υπάρχει 3η προκαταβολή."},
+    {api:"Poso_3hs_Prokatavolis", name:"Ποσό 3ης Προκαταβολής", type:"Currency", desc:"Ποσό 3ης προκαταβολής."},
+    {api:"Hmerominia_3hs_Prokatavolis", name:"Ημερομηνία 3ης Προκαταβολής", type:"Date", desc:"Ημερομηνία 3ης προκαταβολής."},
+  ],
+  cat7: [
+    {api:"Poso_Epistrofis", name:"Ποσό Επιστροφής", type:"Currency", desc:"Ποσό που επιστράφηκε (π.χ. υπερπληρωμή, επιστροφή ΦΠΑ)."},
+    {api:"Hmerominia_Epistrofis", name:"Ημερομηνία Επιστροφής", type:"Date", desc:"Ημερομηνία επιστροφής ποσού."},
+    {api:"Imerominia_Epistrofis", name:"Ημερομηνία Επιστροφής Σε Λογαριασμό Έργου", type:"Date", desc:"Ημερομηνία κατά την οποία το ποσό επιστράφηκε στον λογαριασμό έργου."},
+    {api:"Logariasmos_Epistrofis", name:"Λογαριασμός Επιστροφής", type:"Pick List", desc:"Τραπεζικός λογαριασμός στον οποίο έγινε η επιστροφή."},
+    {api:"Hmerominia_Pistosis", name:"Ημερομηνία Πίστωσης", type:"Date", desc:"Ημερομηνία πίστωσης τραπεζικού λογαριασμού."},
+    {api:"Logariasmos_Pistosis", name:"Λογαριασμός Πίστωσης", type:"Pick List", desc:"Τραπεζικός λογαριασμός που πιστώθηκε."},
+  ],
+  cat8: [
+    {api:"Katigoria_Esodou", name:"Κατηγορία Εσόδου", type:"Pick List", desc:"Κατηγορία του εσόδου (επιχορήγηση, παροχή υπηρεσιών, ίδιοι πόροι κλπ.)."},
+    {api:"Kentro_Kostous_Esodou", name:"Κέντρο Κόστους Εσόδων", type:"Pick List", desc:"ΚΚ στο οποίο καταχωρείται το έσοδο."},
+    {api:"Eispraxthen_Poso", name:"Εισπραχθέν ποσό", type:"Currency", desc:"Ποσό που έχει πράγματι εισπραχθεί."},
+    {api:"Check1", name:"Check Εσόδων", type:"Boolean", desc:"Επιβεβαίωση ελέγχου της εγγραφής εσόδου από υπεύθυνο."},
+    {api:"New_Comments_Creator", name:"Σχόλια Εσόδων", type:"Multi Line", desc:"Σχόλια σχετικά με το έσοδο (συμπληρώνονται από τον δημιουργό εγγραφής)."},
+  ],
+  cat9: [
+    {api:"field19", name:"Α/Α ΟΣΥΠΕΠ", type:"Number", desc:"Αύξων αριθμός στο σύστημα ΟΣΥΠΕΠ (Ολοκληρωμένο Σύστημα Υποβολής Παραστατικών)."},
+    {api:"osypep_new", name:"Καταχώρηση ΟΣΥΠΕΠ", type:"Boolean", desc:"Ένδειξη ότι η εγγραφή έχει καταχωρηθεί στο σύστημα ΟΣΥΠΕΠ."},
+    {api:"field20", name:"ΑΔΑΜ", type:"Single Line", desc:"Αριθμός Διαδικτυακής Ανάρτησης Μητρώου — ο μοναδικός κωδικός του ΚΗΜΔΗΣ."},
+    {api:"field15", name:"Κάλυψη από Κληροδότημα", type:"Boolean", desc:"Ένδειξη ότι η δαπάνη καλύπτεται (μερικά ή εξ ολοκλήρου) από κληροδότημα."},
+    {api:"field16", name:"Ποσό Κληροδοτήματος", type:"Currency", desc:"Το ποσό της δαπάνης που καλύπτεται από κληροδότημα."},
+    {api:"Pylon_Check", name:"Pylon Check", type:"Boolean", desc:"Ένδειξη ελέγχου / καταχώρησης στο Pylon (λογιστικό σύστημα)."},
+    {api:"Zoho_Creator_ID", name:"Zoho Creator ID", type:"Single Line", desc:"ID εγγραφής στο Zoho Creator, αν η εγγραφή δημιουργήθηκε από εκεί."},
+    {api:"Connected_To__s", name:"Connected To", type:"MultiModuleLookup", desc:"Σύνδεση με εγγραφές άλλων modules (π.χ. σύνδεση παραστατικού με έργο ή πρόγραμμα)."},
+    {api:"CHECK", name:"CHECK", type:"Boolean", desc:"Γενικός δείκτης ελέγχου / επαλήθευσης εγγραφής."},
+    {api:"Pros_Metafora_Se", name:"Προς Μεταφορά σε", type:"Single Line", desc:"Πληροφορία για μεταφορά της εγγραφής σε άλλο σύστημα ή κατάσταση."},
+    {api:"Tag", name:"Tag", type:"Single Line", desc:"Ετικέτα ελεύθερου κειμένου για ταξινόμηση / ομαδοποίηση εγγραφών."},
+    {api:"Owner", name:"ΛΟΓΙΣΤΗΡΙΟ Owner", type:"Lookup", desc:"Ο υπεύθυνος χρήστης Zoho που διαχειρίζεται την εγγραφή."},
+    {api:"Created_By", name:"Created By", type:"Single Line", desc:"Ο χρήστης που δημιούργησε την εγγραφή."},
+    {api:"Modified_By", name:"Modified By", type:"Single Line", desc:"Ο χρήστης που τροποποίησε τελευταία την εγγραφή."},
+    {api:"Apo", name:"Από", type:"Date", desc:"Ημερομηνία έναρξης περιόδου που αφορά η δαπάνη (π.χ. για περιοδικές δαπάνες)."},
+    {api:"Eos", name:"Έως", type:"Date", desc:"Ημερομηνία λήξης περιόδου που αφορά η δαπάνη."},
+    {api:"field10", name:"ΤΡΑΠΕΖΑ 2", type:"Single Line", desc:"Τράπεζα του 2ου τραπεζικού λογαριασμού προμηθευτή."},
+    {api:"field11", name:"ΤΡΑΠΕΖΑ 1", type:"Single Line", desc:"Τράπεζα του 1ου τραπεζικού λογαριασμού προμηθευτή."},
+    {api:"pinakida", name:"Πινακίδα Οχήματος", type:"Pick List", desc:"Πινακίδα κυκλοφορίας οχήματος — χρησιμοποιείται για δαπάνες μετακίνησης / καυσίμων."},
+    {api:"h4_Prokatavoli", name:"4η Προκαταβολή", type:"Boolean", desc:"Ένδειξη ότι υπάρχει 4η προκαταβολή."},
+    {api:"Poso_4hs_Prokatavolis", name:"Ποσό 4ης Προκαταβολής", type:"Currency", desc:"Ποσό 4ης προκαταβολής."},
+    {api:"Hmerominia_4hs_Prokatavolis", name:"Ημερομηνία 4ης Προκαταβολής", type:"Date", desc:"Ημερομηνία 4ης προκαταβολής."},
+    {api:"Logariasmos_4hs_Prokatavolis", name:"Λογαριασμός 4ης Προκαταβολής", type:"Pick List", desc:"Τραπεζικός λογαριασμός 4ης προκαταβολής."},
+  ]
+};
+
+let globalIdx = 1;
+let obsCount = 0;
+
+function buildTable(catId) {
+  const tbody = document.getElementById('tbody-' + catId);
+  FIELDS[catId].forEach(f => {
+    const idx = globalIdx++;
+    const rowId = catId + '_' + f.api;
+
+    // main row
+    const tr = document.createElement('tr');
+    tr.id = 'row_' + rowId;
+    tr.innerHTML = `
+      <td class="td-num">${idx}</td>
+      <td class="td-api">${f.api}</td>
+      <td class="td-name">${f.name}</td>
+      <td><span class="type-badge">${f.type}</span></td>
+      <td class="td-desc">${f.desc}</td>
+      <td class="td-obs">
+        <button class="obs-toggle" id="btn_${rowId}" onclick="toggleObs('${rowId}', '${f.name}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Παρατήρηση
+        </button>
+      </td>`;
+    tbody.appendChild(tr);
+
+    // obs row
+    const obsRow = document.createElement('tr');
+    obsRow.className = 'obs-row';
+    obsRow.id = 'obs_' + rowId;
+    obsRow.innerHTML = `
+      <td colspan="6">
+        <textarea class="obs-textarea" id="ta_${rowId}" placeholder="Γράψτε την παρατήρησή σας για το πεδίο «${f.name}»…" oninput="onObsInput('${rowId}')"></textarea>
+      </td>`;
+    tbody.appendChild(obsRow);
+  });
+}
+
+function toggleObs(rowId, name) {
+  const obsRow = document.getElementById('obs_' + rowId);
+  const btn = document.getElementById('btn_' + rowId);
+  const ta = document.getElementById('ta_' + rowId);
+  const isOpen = obsRow.classList.contains('open');
+  obsRow.classList.toggle('open', !isOpen);
+  if (!isOpen) { ta.focus(); }
+}
+
+function onObsInput(rowId) {
+  const ta = document.getElementById('ta_' + rowId);
+  const btn = document.getElementById('btn_' + rowId);
+  const hasText = ta.value.trim().length > 0;
+  btn.classList.toggle('has-note', hasText);
+  updateCount();
+}
+
+function updateCount() {
+  let c = 0;
+  document.querySelectorAll('.obs-textarea').forEach(ta => { if (ta.value.trim()) c++; });
+  obsCount = c;
+  document.getElementById('obs-count').textContent = c;
+}
+
+function copyNotes() {
+  const lines = [];
+  lines.push('=== Παρατηρήσεις Module Λογιστήριο ===');
+  lines.push('Ημερομηνία: ' + new Date().toLocaleDateString('el-GR'));
+  lines.push('');
+  document.querySelectorAll('.obs-textarea').forEach(ta => {
+    if (ta.value.trim()) {
+      const rowId = ta.id.replace('ta_', '');
+      const btn = document.getElementById('btn_' + rowId);
+      const tr = document.getElementById('row_' + rowId);
+      const name = tr ? tr.querySelector('.td-name').textContent : rowId;
+      const api = tr ? tr.querySelector('.td-api').textContent : rowId;
+      lines.push('📌 ' + name + ' (' + api + ')');
+      lines.push('   ' + ta.value.trim());
+      lines.push('');
+    }
+  });
+  if (lines.length <= 3) {
+    alert('Δεν έχουν συμπληρωθεί παρατηρήσεις ακόμα.');
+    return;
+  }
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = event.currentTarget;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Αντιγράφηκαν!';
+    setTimeout(() => { btn.innerHTML = '📋 Αντιγραφή παρατηρήσεων'; }, 2000);
+  });
+}
+
+function clearAll() {
+  if (!confirm('Να διαγραφούν όλες οι παρατηρήσεις;')) return;
+  document.querySelectorAll('.obs-textarea').forEach(ta => { ta.value = ''; });
+  document.querySelectorAll('.obs-toggle').forEach(b => b.classList.remove('has-note'));
+  document.querySelectorAll('.obs-row').forEach(r => r.classList.remove('open'));
+  updateCount();
+}
+
+// Build all tables
+Object.keys(FIELDS).forEach(buildTable);
+// Update total
+document.getElementById('total-fields').textContent = globalIdx - 1;
+</script>
+</body>
+</html>
