@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IASIS / AFS Technologies — Πλάνο Υλοποίησης Zoho Accounting</title>
+<style>
+  :root {
+    --purple: #7c3aed; --purple-light: #ede9fe; --purple-mid: #a78bfa;
+    --blue: #2563eb; --blue-light: #dbeafe;
+    --teal: #0d9488; --teal-light: #ccfbf1;
+    --coral: #dc2626; --coral-light: #fee2e2;
+    --amber: #d97706; --amber-light: #fef3c7;
+    --green: #16a34a; --green-light: #dcfce7;
+    --gray: #6b7280; --gray-light: #f3f4f6;
+    --slate: #334155;
+    --bg: #f8fafc; --white: #ffffff;
+    --border: #e2e8f0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--slate); line-height: 1.6; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4c1d95 100%); color: white; padding: 36px 40px 32px; }
+  .header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header .sub { opacity: 0.8; margin-top: 6px; font-size: 0.95rem; }
+  .header .meta { margin-top: 16px; display: flex; gap: 24px; flex-wrap: wrap; }
+  .header .meta span { background: rgba(255,255,255,0.12); padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 500; }
+
+  /* Security warning */
+  .alert { margin: 24px 40px; background: #fef9c3; border: 1.5px solid #fbbf24; border-radius: 10px; padding: 14px 18px; display: flex; gap: 10px; align-items: flex-start; }
+  .alert .icon { font-size: 1.1rem; margin-top: 1px; flex-shrink: 0; }
+  .alert strong { color: #92400e; }
+  .alert p { font-size: 0.88rem; color: #78350f; margin-top: 2px; }
+
+  /* Section wrapper */
+  .section { margin: 0 40px 32px; }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--slate); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+  /* Architecture diagram */
+  .diagram-wrap { background: white; border-radius: 12px; padding: 24px; box-shadow: var(--shadow); overflow-x: auto; }
+
+  /* Phase tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 0; border-bottom: 2px solid var(--border); }
+  .tab-btn { padding: 10px 20px; border: none; background: none; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--gray); border-radius: 8px 8px 0 0; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; }
+  .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); background: var(--purple-light); }
+  .tab-btn:hover:not(.active) { background: var(--gray-light); color: var(--slate); }
+
+  .phase-panel { display: none; background: white; border-radius: 0 12px 12px 12px; padding: 24px; box-shadow: var(--shadow); }
+  .phase-panel.active { display: block; }
+
+  .phase-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .phase-title { font-size: 1.15rem; font-weight: 700; color: var(--slate); }
+  .phase-weeks { background: var(--purple-light); color: var(--purple); padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; }
+
+  .tasks-grid { display: grid; gap: 10px; }
+  .task { background: var(--gray-light); border-radius: 8px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; }
+  .task .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.03em; }
+  .tag-DEV { background: #dbeafe; color: #1d4ed8; }
+  .tag-CONF { background: #dcfce7; color: #15803d; }
+  .tag-DATA { background: #fef3c7; color: #b45309; }
+  .tag-TEST { background: #f3e8ff; color: #7e22ce; }
+  .task-num { width: 24px; height: 24px; border-radius: 50%; background: var(--purple); color: white; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .task-body { flex: 1; }
+  .task-title { font-weight: 600; font-size: 0.9rem; color: var(--slate); }
+  .task-desc { font-size: 0.82rem; color: var(--gray); margin-top: 3px; }
+  .task-detail { font-size: 0.8rem; color: #64748b; margin-top: 6px; background: white; border-radius: 6px; padding: 8px 10px; border-left: 3px solid var(--purple-mid); }
+  .task-detail code { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.78rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #7c3aed; }
+
+  /* Technical specs box */
+  .spec-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-top: 16px; }
+  .spec-box h4 { font-size: 0.85rem; font-weight: 700; color: var(--slate); margin-bottom: 8px; }
+  .spec-box ul { font-size: 0.82rem; color: #64748b; padding-left: 16px; }
+  .spec-box ul li { margin-bottom: 3px; }
+  .spec-box code { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.78rem; background: white; padding: 1px 4px; border-radius: 3px; color: #7c3aed; border: 1px solid #e2e8f0; }
+
+  /* Open questions */
+  .questions { background: white; border-radius: 12px; padding: 20px 24px; box-shadow: var(--shadow); }
+  .question-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .question-item:last-child { border-bottom: none; }
+  .q-num { width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: white; font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .q-text { font-size: 0.87rem; color: var(--slate); }
+  .q-who { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+
+  /* CRM fields table */
+  .fields-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .fields-table th { background: #f1f5f9; padding: 8px 12px; text-align: left; font-weight: 600; color: var(--slate); border-bottom: 2px solid var(--border); }
+  .fields-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .fields-table tr:hover td { background: #fafafa; }
+  .fields-table code { font-family: 'Consolas', monospace; font-size: 0.78rem; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #7c3aed; }
+
+  footer { text-align: center; padding: 24px; color: var(--gray); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+  @media (max-width: 700px) {
+    .header, .section, .alert { margin-left: 16px; margin-right: 16px; padding-left: 16px; padding-right: 16px; }
+    .header { padding: 24px 16px; }
+    .tab-btn { padding: 8px 12px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>IASIS / AFS Technologies</h1>
+  <div class="sub">Πλάνο Υλοποίησης — Zoho Accounting Platform (Zoho Books + myDATA + e-Invoicing)</div>
+  <div class="meta">
+    <span>Θεόδωρος Καλφάς</span>
+    <span>16 Εβδομάδες · ~400 ώρες</span>
+    <span>Zoho One · myDATA ΑΑΔΕ · ENet (Epsilon Net)</span>
+    <span>Δεκέμβριος 2026</span>
+  </div>
+</div>
+
+<div class="alert">
+  <div class="icon">⚠️</div>
+  <div>
+    <strong>Απαίτηση Ασφάλειας Δεδομένων</strong>
+    <p>Τα credentials του myDATA (ΑΑΔΕ) θα αποθηκεύονται <strong>κρυπτογραφημένα</strong> στο Zoho Books. Η ευθύνη διαρροής κωδικών βαρύνει τον κάτοχο του προγράμματος. Τα πεδία αποθήκευσης API keys θα ρυθμιστούν ως encrypted fields στις ρυθμίσεις του Zoho.</p>
+  </div>
+</div>
+
+<!-- ARCHITECTURE DIAGRAM -->
+<div class="section">
+  <div class="section-title">🏗️ Αρχιτεκτονική Συστήματος</div>
+  <div class="diagram-wrap">
+    <svg viewBox="0 0 920 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:920px;display:block;margin:0 auto;">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#64748b"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#16a34a"/>
+        </marker>
+        <marker id="arr-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+        </marker>
+      </defs>
+
+      <!-- Sources (left) -->
+      <rect x="20" y="80" width="150" height="56" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="95" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Pylon HRM</text>
+      <text x="95" y="118" text-anchor="middle" font-size="10" fill="#64748b">Αρθρο Γεν. Λογιστικής</text>
+      <text x="95" y="131" text-anchor="middle" font-size="10" fill="#64748b">XML / Excel import</text>
+
+      <rect x="20" y="170" width="150" height="56" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="95" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Προσωπικό IASIS</text>
+      <text x="95" y="208" text-anchor="middle" font-size="10" fill="#64748b">Τιμολόγια, Αποδείξεις</text>
+      <text x="95" y="221" text-anchor="middle" font-size="10" fill="#64748b">Έσοδα, Δαπάνες</text>
+
+      <!-- Arrows to CRM -->
+      <line x1="170" y1="108" x2="288" y2="175" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="170" y1="198" x2="288" y2="220" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- CRM Logistirio (center-left) -->
+      <rect x="290" y="130" width="200" height="210" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="390" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">CRM Λογιστήριο</text>
+      <text x="390" y="171" text-anchor="middle" font-size="10" fill="#6d28d9">37.572 εγγραφές · ~€23.6M</text>
+
+      <!-- ΔΑΠΑΝΗ sub-box -->
+      <rect x="308" y="182" width="164" height="52" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="390" y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ΔΑΠΑΝΗ</text>
+      <text x="390" y="220" text-anchor="middle" font-size="9.5" fill="#b91c1c">Κωδ. 50 + 54-04/54-09 (παρακράτηση)</text>
+      <text x="390" y="232" text-anchor="middle" font-size="9.5" fill="#b91c1c">Μερικές πληρωμές · Αναμονή Τιμ.</text>
+
+      <!-- ΕΣΟΔΟ sub-box -->
+      <rect x="308" y="244" width="164" height="52" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="390" y="266" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">ΕΣΟΔΟ</text>
+      <text x="390" y="282" text-anchor="middle" font-size="9.5" fill="#0f766e">ΤΠΥ-Ν, ΤΕΠ, ΑΣ, ΤΠΥ/ΑΠΥ</text>
+      <text x="390" y="294" text-anchor="middle" font-size="9.5" fill="#0f766e">ΕΝΟΙΚ, ΤΔΑ_ΠΑΓ + ακυρώσεις</text>
+
+      <!-- Creator sync note -->
+      <text x="390" y="326" text-anchor="middle" font-size="9" fill="#7c3aed" font-style="italic">↕ Zoho Creator (iasismed app)</text>
+
+      <!-- ΜΙΣΘΟΔΟΣΙΑ (outside Books) -->
+      <rect x="290" y="368" width="200" height="52" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="390" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ΜΙΣΘΟΔΟΣΙΑ</text>
+      <text x="390" y="406" text-anchor="middle" font-size="9.5" fill="#b45309">❌ Εκτός Zoho Books — μόνο CRM</text>
+      <text x="390" y="418" text-anchor="middle" font-size="9" fill="#b45309">Αποφυγή διπλής καταχώρησης</text>
+
+      <!-- Arrows to Zoho Books -->
+      <line x1="490" y1="208" x2="568" y2="195" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+      <line x1="490" y1="270" x2="568" y2="255" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+      <!-- Label on arrows -->
+      <text x="520" y="197" text-anchor="middle" font-size="9" fill="#1d4ed8">Bills</text>
+      <text x="520" y="258" text-anchor="middle" font-size="9" fill="#1d4ed8">Invoices</text>
+
+      <!-- Zoho Books -->
+      <rect x="570" y="150" width="160" height="130" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="650" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Zoho Books</text>
+      <text x="650" y="196" text-anchor="middle" font-size="10" fill="#1d4ed8">Double-entry accounting</text>
+      <text x="650" y="214" text-anchor="middle" font-size="9.5" fill="#2563eb">Bills · Invoices</text>
+      <text x="650" y="228" text-anchor="middle" font-size="9.5" fill="#2563eb">Partial Payments</text>
+      <text x="650" y="242" text-anchor="middle" font-size="9.5" fill="#2563eb">Advance Payments</text>
+      <text x="650" y="258" text-anchor="middle" font-size="9.5" fill="#2563eb">32 Τραπεζικοί Λογαρ.</text>
+      <text x="650" y="272" text-anchor="middle" font-size="9.5" fill="#2563eb">Chart of Accounts (ΕΓΛΣ)</text>
+
+      <!-- Books to ENet -->
+      <line x1="730" y1="215" x2="800" y2="215" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="765" y="208" text-anchor="middle" font-size="9" fill="#15803d">API</text>
+
+      <!-- ENet -->
+      <rect x="802" y="178" width="100" height="74" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="852" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">ENet</text>
+      <text x="852" y="218" text-anchor="middle" font-size="9.5" fill="#166534">Epsilon Net</text>
+      <text x="852" y="232" text-anchor="middle" font-size="9" fill="#166534">Πιστ. Πάρ/χος</text>
+      <text x="852" y="245" text-anchor="middle" font-size="9" fill="#166534">e-Invoicing</text>
+
+      <!-- ENet to myDATA -->
+      <line x1="852" y1="252" x2="852" y2="310" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <!-- myDATA -->
+      <rect x="802" y="312" width="100" height="64" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="852" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">myDATA</text>
+      <text x="852" y="352" text-anchor="middle" font-size="9.5" fill="#166534">ΑΑΔΕ</text>
+      <text x="852" y="366" text-anchor="middle" font-size="9" fill="#166534">MARK / UID</text>
+
+      <!-- myDATA writeback to CRM (dashed) -->
+      <line x1="802" y1="344" x2="492" y2="260" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-dash)"/>
+      <text x="650" y="310" text-anchor="middle" font-size="9" fill="#6b7280" font-style="italic">MARK/UID writeback</text>
+
+      <!-- Books to Analytics (dashed) -->
+      <line x1="650" y1="280" x2="650" y2="370" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-dash)"/>
+
+      <!-- Zoho Analytics -->
+      <rect x="570" y="372" width="160" height="52" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="650" y="396" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Zoho Analytics</text>
+      <text x="650" y="412" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Dashboards · Reports · KPIs</text>
+
+      <!-- Grouping key note -->
+      <rect x="20" y="430" width="540" height="52" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1"/>
+      <text x="30" y="450" font-size="10" font-weight="700" fill="#c2410c">🔑 Κλειδί Ομαδοποίησης myDATA:</text>
+      <text x="30" y="465" font-size="9.5" fill="#7c2d12">  (Αριθμός Παραστατικού + ΑΦΜ Προμηθευτή + Ημερομηνία)  →  1 Bills + 1 myDATA submission, ανεξάρτητα από κέντρα κόστους &amp; παρακράτηση</text>
+
+      <!-- Legend -->
+      <rect x="20" y="20" width="860" height="44" rx="8" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+      <circle cx="45" cy="42" r="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="58" y="47" font-size="10" fill="#334155">CRM Module</text>
+      <rect x="130" y="35" width="14" height="14" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="150" y="47" font-size="10" fill="#334155">Zoho Books / Analytics</text>
+      <rect x="276" y="35" width="14" height="14" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="296" y="47" font-size="10" fill="#334155">myDATA / ENet</text>
+      <rect x="395" y="35" width="14" height="14" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="415" y="47" font-size="10" fill="#334155">Εξωτερικές Πηγές</text>
+      <rect x="510" y="35" width="14" height="14" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="530" y="47" font-size="10" fill="#334155">Εκτός Zoho Books</text>
+      <line x1="630" y1="42" x2="660" y2="42" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <text x="666" y="47" font-size="10" fill="#334155">Αυτόματη ενημέρωση</text>
+    </svg>
+  </div>
+</div>
+
+<!-- PHASES -->
+<div class="section">
+  <div class="section-title">📋 Αναλυτικό Πλάνο Υλοποίησης — 4 Φάσεις</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showPhase(1)">Φάση 1 · Εβδ. 1-4</button>
+    <button class="tab-btn" onclick="showPhase(2)">Φάση 2 · Εβδ. 5-8</button>
+    <button class="tab-btn" onclick="showPhase(3)">Φάση 3 · Εβδ. 9-12</button>
+    <button class="tab-btn" onclick="showPhase(4)">Φάση 4 · Εβδ. 13-16</button>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div id="phase-1" class="phase-panel active">
+    <div class="phase-header">
+      <div class="phase-title">Φάση 1 — Θεμέλια: Zoho Books Setup & CRM Custom Fields</div>
+      <div class="phase-weeks">Εβδομάδες 1–4</div>
+    </div>
+    <div class="tasks-grid">
+      <div class="task">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <div class="task-title">Zoho Books: Αρχική Ρύθμιση Εταιρείας</div>
+          <div class="task-desc">Δημιουργία / ρύθμιση οντότητας για IASIS / AFS Technologies</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            Fiscal year: 01/01–31/12 · Currency: EUR · VAT Greece enabled<br>
+            Γλώσσα: Ελληνική · Time Zone: Europe/Athens<br>
+            <strong>Ασφάλεια:</strong> myDATA credentials → <code>Encrypted Fields</code> στις ρυθμίσεις
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <div class="task-title">Chart of Accounts — Λογιστικό Σχέδιο (ΕΓΛΣ)</div>
+          <div class="task-desc">Αντιστοίχιση λογαριασμών Zoho Books ↔ ΕΓΛΣ κωδικοί IASIS</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span><span class="tag tag-DATA">DATA</span></div>
+          <div class="task-detail">
+            Βασικοί κωδικοί: <code>50</code> Προμηθευτές · <code>54-04</code> Παρακράτηση 20% · <code>54-09</code> Παρακράτηση 3%<br>
+            <code>53/54/55/55-02</code> Μισθοδοσία · <code>18</code> Εγγυήσεις · <code>81</code> Έκτακτα<br>
+            Λογαριασμός χρέωσης = τελευταία 4 ψηφία IBAN → αντιστοίχιση με 32 τραπεζικούς λογαριασμούς
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <div class="task-title">32 Τραπεζικοί Λογαριασμοί — Zoho Books Bank Accounts</div>
+          <div class="task-desc">Δημιουργία και αντιστοίχιση λογαριασμών Alpha Bank, Eurobank, Τράπεζα Πειραιώς</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span><span class="tag tag-DATA">DATA</span></div>
+          <div class="task-detail">
+            Alpha Bank: 7 λογαριασμοί (3209, 0660, 5360, 3049, 3727, 9512, 0644)<br>
+            Eurobank: 22 λογαριασμοί · Πειραιώς: 3 (2545, 4333, 8771)<br>
+            Mapping key: <code>Λογαριασμός Χρέωσης</code> (τελευταία 4 ψηφία) → Books Bank Account ID
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <div class="task-title">CRM Custom Fields — Νέα Πεδία στο Λογιστήριο Module</div>
+          <div class="task-desc">Προσθήκη πεδίων myDATA & Books στο CRM CustomModule84</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            Νέα πεδία: <code>myDATA_Category</code> · <code>E3_Code</code> · <code>MARK</code> · <code>UID</code><br>
+            <code>myDATA_Status</code> (Pending/Submitted/Error) · <code>Books_Bill_ID</code> · <code>Books_Invoice_ID</code><br>
+            <code>Payment_Status</code> (Αναμονή/Μερική/Ολοσχερής) · <code>Advance_Payment_Ref</code>
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">5</div>
+        <div class="task-body">
+          <div class="task-title">Vendor Migration — Μεταφορά Προμηθευτών</div>
+          <div class="task-desc">Import ΑΦΜ προμηθευτών από CRM → Zoho Books Vendor list</div>
+          <div class="tags"><span class="tag tag-DATA">DATA</span><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Πηγή: CRM Λογιστήριο (μοναδικά ΑΦΜ από υπάρχουσες εγγραφές)<br>
+            Export → CSV → Books Vendor Import template → Upload<br>
+            Validation: Αντιστοίχιση ΑΦΜ · Επαλήθευση στο VIES όπου χρειάζεται
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">6</div>
+        <div class="task-body">
+          <div class="task-title">Συνεδρία Αντιστοίχισης με Λογιστή — myDATA Κατηγορίες Δαπανών</div>
+          <div class="task-desc">Κατασκευή πίνακα: Κατηγορία Δαπάνης IASIS → category2_x → E3 κωδικός</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span><span class="tag tag-DATA">DATA</span></div>
+          <div class="task-detail">
+            Βάση: <code>syndiasmoi_xaraktirismwn_v2.0.2_0.xlsx</code> (ΑΑΔΕ)<br>
+            Αποτέλεσμα: mapping table για όλες τις Κατηγορίες Δαπάνης → κατηγορία myDATA<br>
+            <strong>Απαιτεί λογιστή IASIS</strong> — γίνεται ταυτόχρονα με setup
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec-box">
+      <h4>Deliverable Φάσης 1</h4>
+      <ul>
+        <li>Zoho Books ρυθμισμένο και συνδεδεμένο με Zoho One</li>
+        <li>Chart of Accounts πλήρες (ΕΓΛΣ alignment)</li>
+        <li>32 τραπεζικοί λογαριασμοί στο Books</li>
+        <li>CRM: 8 νέα custom fields στο Λογιστήριο module</li>
+        <li>Vendor list: εισαγωγή από CRM ΑΦΜ</li>
+        <li>Πίνακας αντιστοίχισης myDATA categories (με λογιστή)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div id="phase-2" class="phase-panel">
+    <div class="phase-header">
+      <div class="phase-title">Φάση 2 — Αυτοματισμοί: CRM → Zoho Books Deluge Triggers</div>
+      <div class="phase-weeks">Εβδομάδες 5–8</div>
+    </div>
+    <div class="tasks-grid">
+      <div class="task">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <div class="task-title">Deluge Function: <code>syncExpenseToBooksOnSave</code></div>
+          <div class="task-desc">Αυτόματη δημιουργία Bill στο Zoho Books όταν αποθηκεύεται ΔΑΠΑΝΗ στο CRM</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Trigger: CRM Λογιστήριο <code>onSave</code> (Type = ΔΑΠΑΝΗ)<br>
+            Λογική:<br>
+            1. Αν <code>Books_Bill_ID</code> κενό → δημιουργία νέου Bill<br>
+            2. Grouping key: <code>(Αριθμός Παραστ. + ΑΦΜ + Ημερομηνία)</code> → ένα Bill, πολλαπλά line items<br>
+            3. Παρακράτηση: κωδ. <code>50</code> + κωδ. <code>54-04/54-09</code> (ίδιο ΑΦΜ+τιμολόγιο) → 1 Bill<br>
+            4. Mapping: <code>Λογαριασμός Χρέωσης</code> → <code>bank_account_id</code> Books<br>
+            5. Writeback: <code>Books_Bill_ID</code> → CRM record
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <div class="task-title">Deluge Function: <code>syncIncomeToBooksOnSave</code></div>
+          <div class="task-desc">Αυτόματη δημιουργία Invoice στο Zoho Books όταν αποθηκεύεται ΕΣΟΔΟ</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Trigger: CRM Λογιστήριο <code>onSave</code> (Type = ΕΣΟΔΟ)<br>
+            Αντιστοίχιση σειρών: <code>ΤΠΥ-Ν</code> · <code>ΤΕΠ</code> · <code>ΑΣ</code> · <code>ΤΠΥ/ΑΠΥ</code> · <code>ΕΝΟΙΚ</code> · <code>ΤΔΑ_ΠΑΓ</code><br>
+            + 7 σειρές ακυρωτικών → <code>Credit Notes</code> στο Books<br>
+            Writeback: <code>Books_Invoice_ID</code> → CRM record
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <div class="task-title">Partial Payments Logic — Μερικές Πληρωμές</div>
+          <div class="task-desc">Αντιστοίχιση έως 4 μερικών πληρωμών ανά τιμολόγιο</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            CRM πεδία: <code>Προκαταβολή</code> · <code>2η Πληρωμή</code> · <code>3η Πληρωμή</code> · <code>4η Πληρωμή</code><br>
+            → Books <code>partial_payment</code> API calls με αντίστοιχες ημερομηνίες<br>
+            Status tracking: <code>Payment_Status</code> = Αναμονή / Μερική / Ολοσχερής
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <div class="task-title">Advance Payments — «Αναμονή Τιμολογίου»</div>
+          <div class="task-desc">Πληρωμή πριν την έκδοση τιμολογίου → Books Advance Payment</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Λογική: Αν CRM record έχει <code>Status = "Αναμονή Τιμολογίου"</code>:<br>
+            1. Δημιουργία Books <code>advance_payment</code> entry<br>
+            2. Όταν φτάσει τιμολόγιο → αντιστοίχιση με <code>Books_Bill_ID</code> + apply advance<br>
+            Πεδίο: <code>Advance_Payment_Ref</code> → Books advance payment ID
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">5</div>
+        <div class="task-body">
+          <div class="task-title">Pylon HRM Import — Μισθοδοσία (CRM Only)</div>
+          <div class="task-desc">Import αρθρων μισθοδοσίας από Pylon στο CRM μόνο (εκτός Books)</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span><span class="tag tag-DATA">DATA</span></div>
+          <div class="task-detail">
+            Πηγή: «Άρθρο Γενικής Λογιστικής» αρχείο από Pylon HRM<br>
+            Format: <strong>Να επιβεβαιωθεί</strong> (Excel / CSV / XML) — Ανοιχτό ερώτημα<br>
+            Destination: CRM Λογιστήριο records (Type = ΜΙΣΘΟΔΟΣΙΑ)<br>
+            <strong>Δεν περνά στο Zoho Books</strong> — αποφυγή διπλής καταχώρησης
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">6</div>
+        <div class="task-body">
+          <div class="task-title">Zoho Creator Bidirectional Sync</div>
+          <div class="task-desc">Επαλήθευση/ενίσχυση sync μεταξύ Creator (iasismed app) ↔ CRM Λογιστήριο</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span><span class="tag tag-TEST">TEST</span></div>
+          <div class="task-detail">
+            Υπάρχων sync Creator → CRM (επαλήθευση ότι νέα fields συγχρονίζονται)<br>
+            Νέα fields: <code>MARK</code> · <code>UID</code> · <code>myDATA_Status</code> · <code>Books_Bill_ID</code><br>
+            Test: Αλλαγή σε Creator → εμφανίζεται στο CRM και αντίστροφα
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec-box">
+      <h4>Βασική Αρχιτεκτονική: Withholding (Παρακράτηση)</h4>
+      <ul>
+        <li>1 τιμολόγιο με παρακράτηση = <strong>2 CRM εγγραφές</strong> (κωδ. 50 + κωδ. 54-04 ή 54-09)</li>
+        <li>Ίδιο <code>ΑΦΜ</code> + ίδιος <code>Αριθμός Παραστατικού</code> → grouping key τα ενώνει</li>
+        <li>Αποτέλεσμα: 1 Bill στο Books, 1 submission στο myDATA</li>
+        <li>Κωδ. <code>54-04</code>: Παρακράτηση 20% (παροχή υπηρεσιών)</li>
+        <li>Κωδ. <code>54-09</code>: Παρακράτηση 3% (τεχνικά έργα)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div id="phase-3" class="phase-panel">
+    <div class="phase-header">
+      <div class="phase-title">Φάση 3 — myDATA API & e-Invoicing (ENet)</div>
+      <div class="phase-weeks">Εβδομάδες 9–12</div>
+    </div>
+    <div class="tasks-grid">
+      <div class="task">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <div class="task-title">myDATA API Connection — Zoho Books</div>
+          <div class="task-desc">Σύνδεση Zoho Books με ΑΑΔΕ myDATA API για αυτόματη αποστολή παραστατικών</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            Credentials: <code>userID</code> + <code>subscriptionKey</code> → αποθήκευση ως <strong>encrypted</strong> στο Zoho Books<br>
+            Endpoint: <code>https://mydata-api.aade.gr/</code> (Production) ή <code>/myDATA-dev/</code> (Sandbox)<br>
+            Zoho Books ενσωματωμένη myDATA σύνδεση μέσω Settings → Integrations<br>
+            Fallback: Deluge custom API calls αν η ενσωματωμένη δεν υποστηρίζει edge cases
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <div class="task-title">Deluge Function: <code>submitExpenseToMyDATA</code></div>
+          <div class="task-desc">Αποστολή δαπανών (Bills) στο myDATA ΑΑΔΕ μέσω Books API</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Trigger: Μετά από <code>syncExpenseToBooksOnSave</code> (Books_Bill_ID πλέον υπάρχει)<br>
+            Payload: grouped παραστατικό με όλα τα κέντρα κόστους<br>
+            Μια αποστολή ανά <code>(ΑΦΜ + Αρ. Παρ. + Ημ.)</code> — ακόμα κι αν αφορά 3 κέντρα κόστους<br>
+            Response: <code>MARK</code> + <code>UID</code> → writeback στο CRM (πεδία <code>MARK</code>, <code>UID</code>)<br>
+            Status: <code>myDATA_Status</code> = Submitted ή Error + error message
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <div class="task-title">Deluge Function: <code>submitIncomeToMyDATA</code></div>
+          <div class="task-desc">Αποστολή εσόδων (Invoices) στο myDATA</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Αντιστοίχιση τύπου παραστατικού: <code>ΤΠΥ-Ν</code> → invoiceType 1.1 · <code>ΤΕΠ</code> → 2.1<br>
+            <code>ΑΣ</code> → 11.1 · <code>ΕΝΟΙΚ</code> → 1.2 · <code>ΤΔΑ_ΠΑΓ</code> → (επιβεβαίωση με λογιστή)<br>
+            Ακυρωτικά → <code>correlatedInvoices</code> reference στο myDATA payload<br>
+            MARK/UID writeback → CRM
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <div class="task-title">ENet (Epsilon Net) API — e-Invoicing Integration</div>
+          <div class="task-desc">Σύνδεση Zoho Books ↔ ENet για ηλεκτρονική τιμολόγηση (Πιστοποιημένος Πάρ/χος)</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            ENet REST API: <code>POST /api/invoices</code> με Books Invoice data<br>
+            Authentication: ENet API key (αποθήκευση encrypted)<br>
+            Flow: Books Invoice → Deluge → ENet → ENet → myDATA (ENet αναλαμβάνει την αποστολή)<br>
+            Response: ENet Invoice ID + myDATA MARK/UID → Books + CRM<br>
+            <strong>Sandbox credentials από ENet</strong> — ανοιχτό ερώτημα
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">5</div>
+        <div class="task-body">
+          <div class="task-title">Error Handling & Retry Logic</div>
+          <div class="task-desc">Διαχείριση σφαλμάτων myDATA API — αυτόματη επανάληψη & ειδοποιήσεις</div>
+          <div class="tags"><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            CRM Status: <code>myDATA_Status = "Error"</code> + πεδίο <code>Error_Message</code><br>
+            Zoho CRM View: φίλτρο "Αποτυχημένες myDATA Αποστολές"<br>
+            Email notification σε υπεύθυνο λογιστήριο για κάθε σφάλμα<br>
+            Manual retry button μέσω CRM custom action
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">6</div>
+        <div class="task-body">
+          <div class="task-title">Integration Testing — myDATA Sandbox</div>
+          <div class="task-desc">Πλήρης δοκιμή end-to-end με myDATA sandbox περιβάλλον</div>
+          <div class="tags"><span class="tag tag-TEST">TEST</span></div>
+          <div class="task-detail">
+            Test cases: Απλή δαπάνη · Δαπάνη με παρακράτηση · Δαπάνη πολλαπλών κέντρων κόστους<br>
+            Έσοδο ΤΠΥ-Ν · Ακυρωτικό παραστατικό · Advance payment · Partial payments<br>
+            Validation: MARK/UID λαμβάνονται σωστά · CRM ενημερώνεται · Δεν δημιουργούνται duplicates
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec-box">
+      <h4>Κρίσιμη Απαίτηση IASIS: «ΑΝΑ ΚΕΝΤΡΟ ΚΟΣΤΟΥΣ — ΕΝΑ ΠΑΡΑΣΤΑΤΙΚΟ στο myDATA»</h4>
+      <ul>
+        <li>Ακόμα κι αν ένα τιμολόγιο αφορά 3 διαφορετικά κέντρα κόστους (3 CRM εγγραφές), <strong>αποστέλλεται ΜΙΑ ΦΟΡΑ ΕΝΙΑΙΟ</strong> στο myDATA</li>
+        <li>Λύση: grouping key <code>(ΑΦΜ + Αρ. Παρ. + Ημ.)</code> → συγκεντρώνει όλα τα line items → 1 Books Bill → 1 myDATA submission</li>
+        <li>Ο έλεγχος "έχει σταλεί;" γίνεται στο <code>MARK</code> field — αν υπάρχει MARK, skip αποστολή</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div id="phase-4" class="phase-panel">
+    <div class="phase-header">
+      <div class="phase-title">Φάση 4 — Analytics, Ιστορικά Δεδομένα, UAT & Go-Live</div>
+      <div class="phase-weeks">Εβδομάδες 13–16</div>
+    </div>
+    <div class="tasks-grid">
+      <div class="task">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <div class="task-title">Zoho Analytics — Dashboards & Reports</div>
+          <div class="task-desc">Σύνδεση Books με Analytics · Δημιουργία βασικών dashboards</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Data sync: Zoho Books → Zoho Analytics (native connector)<br>
+            Dashboards: Ταμειακές Ροές · Ανάλυση Δαπανών ανά Κέντρο Κόστους<br>
+            Έσοδα vs Έξοδα ανά Μήνα · Κατάσταση Πληρωμών · myDATA Status Overview<br>
+            Εξαγωγή: Excel / PDF για μηνιαία αναφορά λογιστηρίου
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <div class="task-title">Ιστορικά Δεδομένα — Εισαγωγή Παρελθοντικών Εγγραφών</div>
+          <div class="task-desc">Import ιστορικών δεδομένων CRM → Zoho Books για τρέχον οικονομικό έτος</div>
+          <div class="tags"><span class="tag tag-DATA">DATA</span><span class="tag tag-DEV">DEV</span></div>
+          <div class="task-detail">
+            Πηγή: 37.572 CRM εγγραφές (φιλτράρισμα για τρέχον έτος)<br>
+            Bulk import μέσω Zoho Books CSV templates ή API batch calls<br>
+            Χρονικό παράθυρο Pylon: <strong>να επιβεβαιωθεί</strong> πρόσβαση κλειστών ετών<br>
+            Validation: Συνολικά ποσά συμφωνούν με CRM totals (~€23.6M)
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <div class="task-title">UAT — User Acceptance Testing (7 Σενάρια)</div>
+          <div class="task-desc">Δοκιμή από χρήστες IASIS σε πραγματικά δεδομένα (sandbox περιβάλλον)</div>
+          <div class="tags"><span class="tag tag-TEST">TEST</span></div>
+          <div class="task-detail">
+            <strong>Σενάριο 1:</strong> Εισαγωγή δαπάνης CRM → Bill Books → myDATA MARK/UID<br>
+            <strong>Σενάριο 2:</strong> Δαπάνη με παρακράτηση 20% (2 CRM → 1 Bill)<br>
+            <strong>Σενάριο 3:</strong> Δαπάνη 3 κέντρων κόστους → 1 myDATA submission<br>
+            <strong>Σενάριο 4:</strong> Πληρωμή σε 3 δόσεις (Partial Payments)<br>
+            <strong>Σενάριο 5:</strong> «Αναμονή Τιμολογίου» → Advance Payment → αντιστοίχιση<br>
+            <strong>Σενάριο 6:</strong> Έσοδο ΤΠΥ-Ν → Invoice → ENet → myDATA<br>
+            <strong>Σενάριο 7:</strong> Ακυρωτικό παραστατικό → Credit Note → myDATA correlation
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <div class="task-title">Training — Εκπαίδευση Χρηστών IASIS</div>
+          <div class="task-desc">Εκπαίδευση προσωπικού λογιστηρίου για νέες ροές εργασίας</div>
+          <div class="tags"><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            Θέματα: Νέα CRM fields · Ανάγνωση MARK/UID · Χειρισμός σφαλμάτων myDATA<br>
+            Analytics dashboards · Pylon HRM import process<br>
+            Τεκμηρίωση: οδηγός χρήσης (SOP) για κάθε ροή
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">5</div>
+        <div class="task-body">
+          <div class="task-title">Go-Live Checklist & Cutover</div>
+          <div class="task-desc">Μετάβαση σε παραγωγικό περιβάλλον — Production deployment</div>
+          <div class="tags"><span class="tag tag-TEST">TEST</span><span class="tag tag-CONF">CONF</span></div>
+          <div class="task-detail">
+            ✓ myDATA credentials → Production (encrypted)<br>
+            ✓ ENet API → Production endpoint<br>
+            ✓ Zoho Books → Production data<br>
+            ✓ CRM Deluge functions → Active (triggers enabled)<br>
+            ✓ Πρώτη πραγματική αποστολή παραστατικού με επαλήθευση στο portal.aade.gr<br>
+            ✓ Backup/rollback plan σε περίπτωση προβλήματος
+          </div>
+        </div>
+      </div>
+      <div class="task">
+        <div class="task-num">6</div>
+        <div class="task-body">
+          <div class="task-title">Post Go-Live Support (2 εβδομάδες)</div>
+          <div class="task-desc">Παρακολούθηση συστήματος και επίλυση προβλημάτων μετά την εκκίνηση</div>
+          <div class="tags"><span class="tag tag-TEST">TEST</span></div>
+          <div class="task-detail">
+            Monitoring: myDATA Error rates · Books sync status · CRM trigger failures<br>
+            Bug fixes: Διορθώσεις edge cases που εμφανίζονται σε πραγματικά δεδομένα<br>
+            Fine-tuning: Chart of accounts adjustments · Analytics report refinements
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="spec-box">
+      <h4>Deliverable Go-Live</h4>
+      <ul>
+        <li>Πλήρης αυτοματισμός: CRM εγγραφή → Books → myDATA MARK/UID → CRM writeback</li>
+        <li>e-Invoicing μέσω ENet (Πιστοποιημένος Πάρ/χος) για τιμολόγια εσόδων</li>
+        <li>Analytics dashboards για μηνιαία αναφορά λογιστηρίου</li>
+        <li>Εκπαιδευμένοι χρήστες &amp; τεκμηρίωση SOP</li>
+        <li>Σύμμορφη λειτουργία με την ελληνική φορολογική νομοθεσία (myDATA υποχρέωση)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- CRM FIELDS TABLE -->
+<div class="section">
+  <div class="section-title">🗂️ Νέα CRM Custom Fields — Λογιστήριο Module</div>
+  <div style="background:white;border-radius:12px;padding:20px;box-shadow:var(--shadow);overflow-x:auto;">
+    <table class="fields-table">
+      <thead>
+        <tr>
+          <th>Πεδίο (API Name)</th>
+          <th>Τύπος</th>
+          <th>Σκοπός</th>
+          <th>Συμπληρώνεται από</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>myDATA_Category</code></td><td>Picklist</td><td>Κατηγορία δαπάνης myDATA (category2_x)</td><td>Χρήστης / mapping table</td></tr>
+        <tr><td><code>E3_Code</code></td><td>Text</td><td>Κωδικός E3 ΑΑΔΕ</td><td>Auto από mapping table</td></tr>
+        <tr><td><code>MARK</code></td><td>Text</td><td>MARK αριθμός myDATA</td><td>Auto writeback από API</td></tr>
+        <tr><td><code>UID</code></td><td>Text</td><td>UID αριθμός myDATA</td><td>Auto writeback από API</td></tr>
+        <tr><td><code>myDATA_Status</code></td><td>Picklist</td><td>Κατάσταση αποστολής myDATA</td><td>Auto (Pending/Submitted/Error)</td></tr>
+        <tr><td><code>Books_Bill_ID</code></td><td>Text</td><td>ID του Bill στο Zoho Books</td><td>Auto writeback από Deluge</td></tr>
+        <tr><td><code>Books_Invoice_ID</code></td><td>Text</td><td>ID του Invoice στο Zoho Books</td><td>Auto writeback από Deluge</td></tr>
+        <tr><td><code>Payment_Status</code></td><td>Picklist</td><td>Κατάσταση πληρωμής</td><td>Auto (Αναμονή/Μερική/Ολοσχερής)</td></tr>
+        <tr><td><code>Advance_Payment_Ref</code></td><td>Text</td><td>Reference Advance Payment στο Books</td><td>Auto writeback από Deluge</td></tr>
+        <tr><td><code>Error_Message</code></td><td>Text Area</td><td>Μήνυμα σφάλματος myDATA/Books</td><td>Auto από error handler</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- OPEN QUESTIONS -->
+<div class="section">
+  <div class="section-title">❓ Ανοιχτά Ερωτήματα — Απαιτούν Απάντηση από IASIS/Λογιστή</div>
+  <div class="questions">
+    <div class="question-item">
+      <div class="q-num">1</div>
+      <div>
+        <div class="q-text">Ποιο είναι το format του «Άρθρου Γενικής Λογιστικής» από το Pylon HRM; (Excel, CSV ή XML;)</div>
+        <div class="q-who">→ IT / HR IASIS · Χρειάζεται για Φάση 2</div>
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q-num">2</div>
+      <div>
+        <div class="q-text">Θα υπάρχει πρόσβαση στο Pylon για κλειστές χρήσεις μετά το go-live; (Για ιστορικά δεδομένα)</div>
+        <div class="q-who">→ IT / Διοίκηση IASIS · Χρειάζεται για Φάση 4</div>
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q-num">3</div>
+      <div>
+        <div class="q-text">Αντιστοίχιση: Κατηγορία Δαπάνης IASIS → myDATA category2_x → E3 κωδικός — χρειάζεται συνεδρία με λογιστή</div>
+        <div class="q-who">→ Λογιστής IASIS · Κρίσιμο για Φάση 3 (mapping table)</div>
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q-num">4</div>
+      <div>
+        <div class="q-text">Credentials sandbox ENet (Epsilon Net) για δοκιμές e-Invoicing;</div>
+        <div class="q-who">→ ENet / AFS Technologies · Χρειάζεται για Φάση 3</div>
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q-num">5</div>
+      <div>
+        <div class="q-text">Αντιστοίχιση σειρών ΤΕΠ και ΑΣ με myDATA invoiceType — ποιοι τύποι παραστατικών αντιστοιχούν;</div>
+        <div class="q-who">→ Λογιστής IASIS · Χρειάζεται για Φάση 3</div>
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q-num">6</div>
+      <div>
+        <div class="q-text">Credentials myDATA (Production & Sandbox) — userID + subscriptionKey από ΑΑΔΕ myDATA portal</div>
+        <div class="q-who">→ Λογιστής / Διοίκηση IASIS · Κρίσιμο για Φάσεις 3 & 4</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  IASIS / AFS Technologies — Zoho Accounting Implementation Plan · Θεόδωρος Καλφάς · Δεκέμβριος 2026<br>
+  Zoho Books · Zoho CRM · Zoho Creator · Zoho Analytics · myDATA ΑΑΔΕ · ENet (Epsilon Net)
+</footer>
+
+<script>
+function showPhase(n) {
+  document.querySelectorAll('.phase-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('phase-' + n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+}
+</script>
+</body>
+</html>
