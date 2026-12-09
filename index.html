@@ -406,6 +406,10 @@ body[data-lang="el"] .en { display: none !important; }
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
     Module Λογιστήριο
   </button>
+  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(5)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Field Mapping CRM&#8596;Books
+  </button>
 </div>
 
 <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open'); document.querySelector('.sidebar-overlay').classList.toggle('open');" aria-label="Menu">
@@ -771,6 +775,8 @@ body[data-lang="el"] .en { display: none !important; }
 
 <iframe class="ip-frame" id="log-frame" src="logistirio.html" style="display:none" title="Module Λογιστήριο — IASIS/AFS Technologies"></iframe>
 
+<iframe class="ip-frame" id="map-frame" src="mapping.html" style="display:none" title="Field Mapping CRM↔Books — IASIS/AFS Technologies"></iframe>
+
 <script>
 function switchTab(n) {
   const tabs = document.querySelectorAll('.site-tab');
@@ -782,6 +788,7 @@ function switchTab(n) {
   const scopeFrame = document.getElementById('scope-frame');
   const ipFrame = document.getElementById('ip-frame');
   const logFrame = document.getElementById('log-frame');
+  const mapFrame = document.getElementById('map-frame');
 
   tabs.forEach((t, i) => {
     t.classList.toggle('active', i === n - 1);
@@ -799,6 +806,7 @@ function switchTab(n) {
   if (scopeFrame) scopeFrame.style.display = n === 1 ? 'block' : 'none';
   if (ipFrame) ipFrame.style.display = n === 3 ? 'block' : 'none';
   if (logFrame) logFrame.style.display = n === 4 ? 'block' : 'none';
+  if (mapFrame) mapFrame.style.display = n === 5 ? 'block' : 'none';
 }
 
 function setLang(lang) {

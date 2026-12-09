@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Mapping — CRM Λογιστήριο ↔ Zoho Books</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f8f9fb;
+  --bg-alt: #ffffff;
+  --fg: #1a1f36;
+  --fg-secondary: #5e6687;
+  --fg-muted: #8792a9;
+  --accent: #2c3e8f;
+  --accent-light: #eef1fb;
+  --success: #0f7b5f;
+  --success-bg: #e6f7f1;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --info: #0891b2;
+  --info-bg: #ecfeff;
+  --purple: #7c3aed;
+  --purple-bg: #f3f0ff;
+  --border: #e2e6ef;
+  --border-subtle: #eef0f5;
+  --surface: #ffffff;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow-sm: 0 1px 2px rgba(26,31,54,0.04);
+  --shadow: 0 1px 3px rgba(26,31,54,0.06), 0 1px 2px rgba(26,31,54,0.04);
+  --shadow-md: 0 4px 16px rgba(26,31,54,0.08);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0d1017; --bg-alt: #141820; --fg: #e2e5ed; --fg-secondary: #8b92a8;
+  --fg-muted: #5f6780; --accent: #6b8aff; --accent-light: #1a2240;
+  --success: #34d399; --success-bg: #0d2e23;
+  --warning: #fbbf24; --warning-bg: #2a1f05;
+  --danger: #f87171; --danger-bg: #2a1010;
+  --info: #38bdf8; --info-bg: #0c2a30;
+  --purple: #a78bfa; --purple-bg: #1e1540;
+  --border: #252a38; --border-subtle: #1e222e;
+  --surface: #181c28;
+  color-scheme: dark;
+}}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 1.5rem;
+  min-height: 100vh;
+}
+
+h1 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.5rem; font-weight: 800;
+  color: var(--accent); margin-bottom: 0.25rem;
+}
+.subtitle { font-size: 0.85rem; color: var(--fg-secondary); margin-bottom: 1.5rem; }
+
+/* Legend */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 500; }
+.dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.dot-green { background: #10b981; }
+.dot-yellow { background: #f59e0b; }
+.dot-blue { background: #3b82f6; }
+.dot-red { background: #ef4444; }
+
+/* Stats bar */
+.stats-bar {
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  flex: 1 1 120px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.stat-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.stat-label { font-size: 0.72rem; color: var(--fg-secondary); margin-top: 0.2rem; }
+.stat-card.green .stat-num { color: #10b981; }
+.stat-card.yellow .stat-num { color: #f59e0b; }
+.stat-card.blue .stat-num { color: #3b82f6; }
+.stat-card.red .stat-num { color: #ef4444; }
+
+/* Section grouping */
+.section-block {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 1.25rem;
+  overflow: hidden; box-shadow: var(--shadow-sm);
+}
+.section-header {
+  padding: 0.75rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg);
+}
+.section-icon {
+  width: 28px; height: 28px; border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; flex-shrink: 0;
+}
+.section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.88rem; font-weight: 700; }
+.section-count { margin-left: auto; font-size: 0.72rem; color: var(--fg-muted); font-family: 'JetBrains Mono', monospace; }
+
+/* Table */
+.map-table {
+  width: 100%; border-collapse: collapse; font-size: 0.8rem;
+}
+.map-table thead th {
+  padding: 0.5rem 0.75rem; text-align: left; font-size: 0.7rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--fg-muted); background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.map-table tbody tr { border-bottom: 1px solid var(--border-subtle); }
+.map-table tbody tr:last-child { border-bottom: none; }
+.map-table tbody tr:hover { background: var(--accent-light); }
+.map-table td { padding: 0.55rem 0.75rem; vertical-align: top; }
+
+.crm-field { font-weight: 600; color: var(--fg); }
+.crm-api { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--fg-muted); display: block; margin-top: 0.1rem; }
+
+.books-entity {
+  font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; padding: 0.1em 0.45em; border-radius: 3px;
+  display: inline-block; margin-bottom: 0.2rem;
+}
+.entity-bill { background: var(--info-bg); color: var(--info); }
+.entity-contact { background: var(--purple-bg); color: var(--purple); }
+.entity-payment { background: var(--success-bg); color: var(--success); }
+.entity-refund { background: var(--warning-bg); color: var(--warning); }
+.entity-none { background: var(--bg); color: var(--fg-muted); }
+
+.books-field { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--accent); display: block; }
+.books-display { font-size: 0.78rem; color: var(--fg-secondary); }
+
+.status-badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  font-size: 0.68rem; font-weight: 600; padding: 0.2em 0.55em;
+  border-radius: 10px; white-space: nowrap;
+}
+.status-direct { background: #d1fae5; color: #065f46; }
+.status-transform { background: #fef3c7; color: #92400e; }
+.status-custom { background: #dbeafe; color: #1e40af; }
+.status-crm-only { background: #fee2e2; color: #991b1b; }
+@media (prefers-color-scheme: dark) {
+  .status-direct { background: #064e3b; color: #34d399; }
+  .status-transform { background: #451a03; color: #fbbf24; }
+  .status-custom { background: #1e3a5f; color: #60a5fa; }
+  .status-crm-only { background: #450a0a; color: #f87171; }
+}
+
+.note { font-size: 0.72rem; color: var(--fg-secondary); line-height: 1.4; }
+.tag-new {
+  font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+  background: #fef3c7; color: #92400e; padding: 0.1em 0.4em;
+  border-radius: 3px; margin-left: 0.3rem;
+}
+
+/* Architecture flow */
+.arch-flow {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm); align-items: flex-start;
+}
+.flow-box {
+  flex: 1 1 160px; padding: 0.75rem;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg);
+}
+.flow-box-title {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.78rem;
+  font-weight: 700; margin-bottom: 0.5rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.flow-box ul { list-style: none; padding: 0; }
+.flow-box ul li { font-size: 0.72rem; color: var(--fg-secondary); padding: 0.1rem 0; }
+.flow-box ul li::before { content: '→ '; color: var(--accent); }
+.flow-arrow {
+  display: flex; align-items: center; color: var(--fg-muted);
+  font-size: 1.2rem; align-self: center; flex-shrink: 0;
+}
+
+/* Info box */
+.info-box {
+  padding: 0.85rem 1rem; border-radius: var(--radius-sm);
+  margin: 1rem 0; font-size: 0.8rem; line-height: 1.6;
+  display: flex; gap: 0.6rem; align-items: flex-start;
+}
+.info-box.blue { background: var(--info-bg); border-left: 3px solid var(--info); }
+.info-box.yellow { background: var(--warning-bg); border-left: 3px solid var(--warning); }
+.info-box.green { background: var(--success-bg); border-left: 3px solid var(--success); }
+.info-box-icon { font-size: 1rem; flex-shrink: 0; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  body { padding: 0.75rem; }
+  .map-table thead th:nth-child(4),
+  .map-table tbody td:nth-child(4) { display: none; }
+}
+
+.section-bg-blue .section-header { border-left: 3px solid var(--info); }
+.section-bg-purple .section-header { border-left: 3px solid var(--purple); }
+.section-bg-green .section-header { border-left: 3px solid var(--success); }
+.section-bg-orange .section-header { border-left: 3px solid var(--warning); }
+.section-bg-red .section-header { border-left: 3px solid var(--danger); }
+.section-bg-gray .section-header { border-left: 3px solid var(--fg-muted); }
+
+</style>
+</head>
+<body>
+
+<h1>Field Mapping — CRM Λογιστήριο ↔ Zoho Books</h1>
+<p class="subtitle">Αντιστοίχιση πεδίων μεταξύ του custom module <strong>Λογιστήριο</strong> (Zoho CRM) και των entities του <strong>Zoho Books</strong> (org: iasismed)</p>
+
+<!-- Legend -->
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-green"></div> Άμεσο mapping (1:1)</div>
+  <div class="legend-item"><div class="dot dot-yellow"></div> Χρειάζεται μετατροπή / lookup</div>
+  <div class="legend-item"><div class="dot dot-blue"></div> Νέο custom field στο Books</div>
+  <div class="legend-item"><div class="dot dot-red"></div> Μόνο στο CRM — δεν μεταφέρεται στο Books</div>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-card green"><div class="stat-num">18</div><div class="stat-label">Άμεσο mapping</div></div>
+  <div class="stat-card yellow"><div class="stat-num">7</div><div class="stat-label">Με μετατροπή</div></div>
+  <div class="stat-card blue"><div class="stat-num">9</div><div class="stat-label">Custom fields που θα δημιουργηθούν στο Books</div></div>
+  <div class="stat-card red"><div class="stat-num">12</div><div class="stat-label">Παραμένουν μόνο στο CRM</div></div>
+</div>
+
+<!-- Architecture flow -->
+<div class="arch-flow">
+  <div class="flow-box" style="border-color: var(--accent); background: var(--accent-light);">
+    <div class="flow-box-title">📋 CRM — Λογιστήριο</div>
+    <ul>
+      <li>Παραστατικό (record)</li>
+      <li>Στοιχεία εκδότη</li>
+      <li>Ποσά & ΦΠΑ</li>
+      <li>Κατηγοριοποίηση</li>
+      <li>Εξόφληση</li>
+      <li>IASIS-specific πεδία</li>
+    </ul>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">
+    <div class="flow-box-title" style="color: var(--success);">👤 Books Contact (Vendor)</div>
+    <ul>
+      <li>Επωνυμία εκδότη</li>
+      <li>ΑΦΜ / ΔΟΥ</li>
+      <li>IBAN (bank account)</li>
+    </ul>
+  </div>
+  <div class="flow-arrow">+</div>
+  <div class="flow-box">
+    <div class="flow-box-title" style="color: var(--info);">🧾 Books Bill</div>
+    <ul>
+      <li>Αριθμός / ημερομηνία</li>
+      <li>Γραμμές δαπάνης (Chart of Accounts)</li>
+      <li>Reporting Tags (ΚΚ)</li>
+      <li>Custom fields (ΑΔΑΜ, ΟΣΥΠΕΠ κλπ)</li>
+    </ul>
+  </div>
+  <div class="flow-arrow">+</div>
+  <div class="flow-box">
+    <div class="flow-box-title" style="color: var(--purple);">💸 Books Vendor Payment</div>
+    <ul>
+      <li>Ποσό εξόφλησης</li>
+      <li>Τρόπος πληρωμής</li>
+      <li>Αριθμός επιταγής</li>
+    </ul>
+  </div>
+</div>
+
+<div class="info-box yellow">
+  <span class="info-box-icon">⚠️</span>
+  <div><strong>Προαπαιτούμενο:</strong> Πριν το automation, πρέπει να δημιουργηθούν στο Books: (α) <strong>Chart of Accounts</strong> με τις κατηγορίες δαπανών IASIS, (β) <strong>Reporting Tags</strong> για τα κέντρα κόστους, (γ) <strong>9 Custom Fields</strong> στο Bill entity για τα ελληνικά/IASIS-specific πεδία. Αυτή τη στιγμή το Books του IASIS έχει μόνο τα default αγγλικά accounts.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: Στοιχεία Παραστατικού -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-blue">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--info-bg); color: var(--info);">📄</div>
+    <div class="section-title">Στοιχεία Παραστατικού</div>
+    <div class="section-count">5 πεδία</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Books Field (API → Display)</th>
+        <th>Κατάσταση</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Αριθμός Τιμολογίου</span><span class="crm-api">Arithmos_Timologiou_Apodeiksis</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">bill_number</span><span class="books-display">Bill#</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Κύριος αναγνωριστής του τιμολογίου</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Αριθμός Παραστατικού</span><span class="crm-api">Arithmos_Parastatikou</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">reference_number</span><span class="books-display">Reference#</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Εξωτερική αναφορά / Αρ. πρωτ.</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ημερομηνία Τιμολογίου</span><span class="crm-api">Hmerominia_Timologiou</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">date</span><span class="books-display">Bill Date</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Format: YYYY-MM-DD</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ημερομηνία Έκδοσης</span><span class="crm-api">Hmerominia_Ekdosis</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">custom_field_hash → "Ημ. Έκδοσης"</span><span class="books-display">Custom Date Field <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Διαφορετική από Bill Date — χρειάζεται custom field τύπου Date</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Τύπος Παραστατικού</span><span class="crm-api">Tipos_Parastatikou</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">custom_field → "Τύπος Παραστατικού"</span><span class="books-display">Custom Dropdown <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Τιμολόγιο / Απόδειξη / Δελτίο αποστολής κλπ</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: Στοιχεία Εκδότη / Vendor -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-purple">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--purple-bg); color: var(--purple);">👤</div>
+    <div class="section-title">Στοιχεία Εκδότη (Vendor)</div>
+    <div class="section-count">5 πεδία</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Books Field (API → Display)</th>
+        <th>Κατάσταση</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Επωνυμία Εκδότη</span><span class="crm-api">Eponimia_Ekdoti</span></td>
+        <td><span class="books-entity entity-contact">Contact</span></td>
+        <td><span class="books-field">contact_name</span><span class="books-display">Display Name</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup/Upsert</span></td>
+        <td class="note">Search by AFM → αν δεν υπάρχει, δημιουργία νέου Contact (vendor)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">ΑΦΜ</span><span class="crm-api">AFM</span></td>
+        <td><span class="books-entity entity-contact">Contact</span></td>
+        <td><span class="books-field">tax_reg_no</span><span class="books-display">Tax Registration Number</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Χρησιμοποιείται ως unique key για upsert</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">ΔΟΥ</span><span class="crm-api">DOY</span></td>
+        <td><span class="books-entity entity-contact">Contact</span></td>
+        <td><span class="books-field">notes</span><span class="books-display">Notes (ή custom field)</span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Δεν υπάρχει πεδίο ΔΟΥ στο Books — custom text field στο Contact</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">IBAN 1</span><span class="crm-api">IBAN_1</span></td>
+        <td><span class="books-entity entity-contact">Contact</span></td>
+        <td><span class="books-field">add_contact_bank_account → account_number</span><span class="books-display">Bank Account</span></td>
+        <td><span class="status-badge status-transform">🟡 Ξεχωριστό API call</span></td>
+        <td class="note">Ξεχωριστό endpoint: POST /contacts/{id}/bankaccounts</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">IBAN 2</span><span class="crm-api">IBAN_2</span></td>
+        <td><span class="books-entity entity-contact">Contact</span></td>
+        <td><span class="books-field">add_contact_bank_account → account_number</span><span class="books-display">Bank Account (2ος)</span></td>
+        <td><span class="status-badge status-transform">🟡 Ξεχωριστό API call</span></td>
+        <td class="note">Δεύτερος τραπεζικός λογαριασμός</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: Ποσά & ΦΠΑ -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-green">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--success-bg); color: var(--success);">💰</div>
+    <div class="section-title">Ποσά & ΦΠΑ</div>
+    <div class="section-count">6 πεδία</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Books Field (API → Display)</th>
+        <th>Κατάσταση</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Καθαρή Αξία</span><span class="crm-api">Kathari_Axia</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].rate</span><span class="books-display">Rate (γραμμή δαπάνης)</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">1 line item ανά παραστατικό (συνήθης περίπτωση)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">ΦΠΑ %</span><span class="crm-api">FPA_Percent</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].tax_id</span><span class="books-display">Tax</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup σε Tax list</span></td>
+        <td class="note">Πρέπει να βρεθεί το tax_id που αντιστοιχεί στο % (π.χ. 24%, 13%, 6%, 0%)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ποσό ΦΠΑ</span><span class="crm-api">Poso_FPA</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">tax_total</span><span class="books-display">Tax Total (read-only)</span></td>
+        <td><span class="status-badge status-direct">🟢 Computed</span></td>
+        <td class="note">Υπολογίζεται αυτόματα από Books — δεν περνιέται</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Σύνολο Τιμολογίου</span><span class="crm-api">Sinoliko_Poso_Timologiou</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">total</span><span class="books-display">Total (read-only)</span></td>
+        <td><span class="status-badge status-direct">🟢 Computed</span></td>
+        <td class="note">Υπολογίζεται αυτόματα από Books</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Νόμισμα</span><span class="crm-api">Currency</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">currency_id</span><span class="books-display">Currency</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Default: EUR (org currency iasismed)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Συναλλαγματική Ισοτιμία</span><span class="crm-api">Exchange_Rate</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">exchange_rate</span><span class="books-display">Exchange Rate</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Μόνο αν νόμισμα ≠ EUR</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: Κατηγοριοποίηση / Κέντρα Κόστους -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-orange">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--warning-bg); color: var(--warning);">🏷️</div>
+    <div class="section-title">Κατηγοριοποίηση & Κέντρα Κόστους</div>
+    <div class="section-count">5 πεδία</div>
+  </div>
+  <div class="info-box blue" style="margin: 0.75rem 0.75rem 0;">
+    <span class="info-box-icon">ℹ️</span>
+    <div>Αυτή τη στιγμή το Books του IASIS έχει μόνο <strong>1 ελληνικό account</strong> (ΔΑΠΑΝΕΣ ΔΙΑΒΙΩΣΗΣ ΚΑΙ ΦΡΟΝΤΙΔΑΣ ΩΦΕΛΟΥΜΕΝΩΝ). Χρειάζεται δημιουργία Chart of Accounts και Reporting Tags που να αντικατοπτρίζουν τις κατηγορίες του CRM.</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Books Field (API → Display)</th>
+        <th>Κατάσταση</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Κατηγορία Δαπάνης</span><span class="crm-api">Katigoria_Dapanis</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].account_id</span><span class="books-display">Account (Chart of Accounts)</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup + Δημιουργία accounts</span></td>
+        <td class="note">Πρέπει να δημιουργηθούν accounts στο Books που να ταιριάζουν με τις κατηγορίες CRM (Ιατροφαρμακευτικά, Συντήρηση, Μισθοδοσία κλπ)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Λογιστικός Κωδικός</span><span class="crm-api">Logistikos_Kodikos</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].account_code</span><span class="books-display">Account Code</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Ο κωδικός ΓΕΛ/λογιστικού σχεδίου — αποθηκεύεται στο account_code του account</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Κέντρο Κόστους</span><span class="crm-api">Kentro_Kostous</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].tags[].tag_id</span><span class="books-display">Tags (Reporting Tags)</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup + Δημιουργία tags</span></td>
+        <td class="note">Books Reporting Tags = Κέντρα Κόστους. Πρέπει να δημιουργηθούν στο Books οι ίδιες κατηγορίες</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Κωδικός ΚΚ</span><span class="crm-api">Code_KK</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].tags[].tag_option_id</span><span class="books-display">Tag Option</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup σε tag options</span></td>
+        <td class="note">Κάθε tag option μπορεί να έχει code — χρησιμοποιείται για lookup</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Δήμος / ΚΚ Δήμου</span><span class="crm-api">Dimos_* fields</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">line_items[0].tags[]</span><span class="books-display">Tags (Reporting Tag — Δήμος)</span></td>
+        <td><span class="status-badge status-custom">🔵 Νέο Tag Group</span></td>
+        <td class="note">Δημιουργία ξεχωριστού Reporting Tag group "Δήμος" με options για κάθε δήμο (Χαλανδρίου, Αμαρουσίου κλπ)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: Εξόφληση & Πληρωμή -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-green">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--success-bg); color: var(--success);">💸</div>
+    <div class="section-title">Εξόφληση & Πληρωμή</div>
+    <div class="section-count">8 πεδία</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Books Field (API → Display)</th>
+        <th>Κατάσταση</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Για Πληρωμή</span><span class="crm-api">Gia_Pliromi</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">status → "open"</span><span class="books-display">Bill Status: Open</span></td>
+        <td><span class="status-badge status-transform">🟡 Trigger</span></td>
+        <td class="note"><strong>Αυτό είναι το trigger:</strong> όταν Gia_Pliromi = true, δημιουργείται το Bill στο Books</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Πρ/σμός Πληρωμής</span><span class="crm-api">Programmatismos_Pliromis</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">due_date</span><span class="books-display">Due Date</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Format: YYYY-MM-DD</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Αιτιολόγηση / Σχόλια</span><span class="crm-api">Aitiologisi / Comments</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">notes</span><span class="books-display">Notes</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Συνδυασμός αιτιολόγησης + σχολίων</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Λογαριασμός Χρέωσης</span><span class="crm-api">Logariasmos_Xreosis</span></td>
+        <td><span class="books-entity entity-payment">Vendor Payment</span></td>
+        <td><span class="books-field">paid_through_account_id</span><span class="books-display">Paid Through</span></td>
+        <td><span class="status-badge status-transform">🟡 Lookup σε bank accounts</span></td>
+        <td class="note">Lookup με το όνομα λογαριασμού → account_id</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Τρόπος Εξόφλησης / Επιταγή</span><span class="crm-api">Exoflisi_me_Epitagi</span></td>
+        <td><span class="books-entity entity-payment">Vendor Payment</span></td>
+        <td><span class="books-field">payment_mode</span><span class="books-display">Payment Mode</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">cash / check / bank_transfer / creditcard</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Αριθμός Επιταγής</span><span class="crm-api">Arithmos_Epitagis</span></td>
+        <td><span class="books-entity entity-payment">Vendor Payment</span></td>
+        <td><span class="books-field">reference_number</span><span class="books-display">Reference#</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Αριθμός επιταγής ή εντολής πληρωμής</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ποσό Επιστροφής</span><span class="crm-api">Poso_Epistrofis</span></td>
+        <td><span class="books-entity entity-refund">Vendor Payment Refund</span></td>
+        <td><span class="books-field">amount</span><span class="books-display">Amount</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">Δημιουργία refund εάν Poso_Epistrofis > 0</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ημερομηνία Επιστροφής</span><span class="crm-api">Hmerominia_Epistrofis</span></td>
+        <td><span class="books-entity entity-refund">Vendor Payment Refund</span></td>
+        <td><span class="books-field">date</span><span class="books-display">Refund Date</span></td>
+        <td><span class="status-badge status-direct">🟢 Άμεσο</span></td>
+        <td class="note">—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: IASIS-Specific / Ελληνικά Πεδία -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-blue">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--info-bg); color: var(--info);">🏛️</div>
+    <div class="section-title">IASIS-Specific / Ελληνικά Δημόσιο (Custom Fields στο Books)</div>
+    <div class="section-count">9 πεδία → custom fields</div>
+  </div>
+  <div class="info-box green" style="margin: 0.75rem 0.75rem 0;">
+    <span class="info-box-icon">✅</span>
+    <div>Αυτά τα πεδία δεν υπάρχουν στο standard Books αλλά μπορούν να δημιουργηθούν ως <strong>Custom Fields στο Bill entity</strong> μέσω Settings → Custom Fields στο Zoho Books.</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th>Books Entity</th>
+        <th>Νέο Custom Field</th>
+        <th>Κατάσταση</th>
+        <th>Τύπος</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">ΑΔΑΜ</span><span class="crm-api">field20</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_adam</span><span class="books-display">"ΑΔΑΜ" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Text (Αριθμός Διαδικτυακής Ανάρτησης Μητρώου)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">ΟΣΥΠΕΠ</span><span class="crm-api">field19</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_osypep</span><span class="books-display">"ΟΣΥΠΕΠ" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Text (Ολοκληρωμένο Σύστημα Υπηρεσιών Πληροφόρησης)</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ευρωπαϊκά</span><span class="crm-api">Europaika</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_europaika</span><span class="books-display">"Ευρωπαϊκά" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Checkbox — Χρηματοδότηση ΕΕ</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Έμμεσες</span><span class="crm-api">Emmeses</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_emmeses</span><span class="books-display">"Έμμεσες Δαπάνες" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Checkbox — Έμμεσες δαπάνες συγχρηματοδοτούμενων</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Φορέας</span><span class="crm-api">Foreas</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_foreas</span><span class="books-display">"Φορέας" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Dropdown — ΜΨΥ / ΞΑ / ΚΔΑΠ κλπ</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Εργαζόμενος</span><span class="crm-api">ergazomenos</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_ergazomenos</span><span class="books-display">"Εργαζόμενος" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Text — Για παραστατικά εξόδων εργαζομένων</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Πυλώνας</span><span class="crm-api">Pylon_Check</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_pilonas</span><span class="books-display">"Πυλώνας" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Dropdown — Operational pillar της IASIS</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Κληροδότημα</span><span class="crm-api">field15</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">cf_klirodoitima</span><span class="books-display">"Κληροδότημα" <span class="tag-new">ΝΕΟ</span></span></td>
+        <td><span class="status-badge status-custom">🔵 Custom Field</span></td>
+        <td class="note">Text — Αναφορά σε κληροδότημα χρηματοδότησης</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">SCAN / scan1 / scan2</span><span class="crm-api">SCAN, scan1, scan2</span></td>
+        <td><span class="books-entity entity-bill">Bill</span></td>
+        <td><span class="books-field">documents[] (attachments)</span><span class="books-display">Attachments</span></td>
+        <td><span class="status-badge status-transform">🟡 Μερική μεταφορά</span></td>
+        <td class="note">Books έχει attachments αλλά όχι SCAN workflow. Τα αρχεία μπορούν να μεταφερθούν αν είναι URLs/Workdrive links</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: CRM-Only Πεδία -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-red">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--danger-bg); color: var(--danger);">🔒</div>
+    <div class="section-title">Παραμένουν μόνο στο CRM (δεν μεταφέρονται)</div>
+    <div class="section-count">12 πεδία</div>
+  </div>
+  <table class="map-table">
+    <thead>
+      <tr>
+        <th>CRM Πεδίο</th>
+        <th style="width: 120px;">Λόγος</th>
+        <th>Σημείωση</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="crm-field">Zoho Creator ID</span><span class="crm-api">Zoho_Creator_ID</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Internal link από CRM → Creator app. Δεν έχει νόημα στο Books</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Connected To (σύνδεσμοι)</span><span class="crm-api">Connected_To__s</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">CRM relation field — δεν έχει αντίστοιχο στο Books</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ποσό Αναμονής</span><span class="crm-api">Anamoni_field</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Workflow field για pending state — δεν αντιστοιχεί σε Books entity</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Αναμονή Τιμολογίου</span><span class="crm-api">Anamoni_Timologiou</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Flag αναμονής — logic πριν τη δημιουργία Bill</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ανεξόφλητο Ποσό 2025</span><span class="crm-api">Anexoflito_2025</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Υπολογιστικό πεδίο για reporting — το Books υπολογίζει το balance αυτόματα</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Προκαταβολή (h4_Prokatavoli)</span><span class="crm-api">h4_Prokatavoli</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Books έχει Vendor Credits — αλλά η logic είναι διαφορετική</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ποσό Προκαταβολής</span><span class="crm-api">Poso_Prokatavolis</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Ίδιο με παραπάνω</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Πληρωμένο (Flag)</span><span class="crm-api">Pliromeno_flag</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Το Books διαχειρίζεται το paid/unpaid status αυτόματα μέσω Vendor Payments</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Παρατηρήσεις (Firebase)</span><span class="crm-api">— (logistirio.html custom)</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Τα review comments από το shared logistirio.html παραμένουν στο Firebase/CRM</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Owner / Υπεύθυνος</span><span class="crm-api">Owner</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">CRM user assignment — Books δεν έχει ίδιο concept</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Ημερομηνία Δημιουργίας CRM</span><span class="crm-api">Created_Time</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">System field — Books έχει το δικό του created_time</td>
+      </tr>
+      <tr>
+        <td><span class="crm-field">Σύνδεσμος CRM Record</span><span class="crm-api">$url</span></td>
+        <td><span class="status-badge status-crm-only">🔴 CRM only</span></td>
+        <td class="note">Το Books Bill θα αποθηκεύει το CRM record ID ως custom field για back-reference</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: Checklist Προαπαιτούμενα Books -->
+<!-- ============================================================ -->
+<div class="section-block section-bg-gray">
+  <div class="section-header">
+    <div class="section-icon" style="background: var(--accent-light); color: var(--accent);">✅</div>
+    <div class="section-title">Checklist — Τι πρέπει να στηθεί στο Books πριν το automation</div>
+    <div class="section-count">4 κατηγορίες</div>
+  </div>
+  <div style="padding: 1rem;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
+      <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: var(--info);">📊 Chart of Accounts (Expense)</div>
+        <ul style="list-style: none; font-size: 0.75rem; color: var(--fg-secondary);">
+          <li>□ Ιατροφαρμακευτικές Δαπάνες</li>
+          <li>□ Συντήρηση & Λειτουργία</li>
+          <li>□ Διοικητικές Δαπάνες</li>
+          <li>□ Μισθοδοσία (Έμμεση)</li>
+          <li>□ Μεταφορικά</li>
+          <li>□ Τρόφιμα & Είδη Διαβίωσης</li>
+          <li>□ Εξοπλισμός & Υλικά</li>
+          <li style="color: var(--success);">✓ ΔΑΠΑΝΕΣ ΔΙΑΒΙΩΣΗΣ… (υπάρχει ήδη)</li>
+        </ul>
+      </div>
+      <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: var(--purple);">🏷️ Reporting Tags (Κέντρα Κόστους)</div>
+        <ul style="list-style: none; font-size: 0.75rem; color: var(--fg-secondary);">
+          <li>□ Tag Group: "Κέντρο Κόστους" + options</li>
+          <li>□ Tag Group: "Δήμος" + options</li>
+          <li>□ Tag Group: "Φορέας/Πρόγραμμα"</li>
+          <li>□ Tag Group: "Πυλώνας IASIS"</li>
+        </ul>
+      </div>
+      <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: var(--warning);">⚙️ Custom Fields στο Bill</div>
+        <ul style="list-style: none; font-size: 0.75rem; color: var(--fg-secondary);">
+          <li>□ cf_adam — Text</li>
+          <li>□ cf_osypep — Text</li>
+          <li>□ cf_europaika — Checkbox</li>
+          <li>□ cf_emmeses — Checkbox</li>
+          <li>□ cf_foreas — Dropdown</li>
+          <li>□ cf_ergazomenos — Text</li>
+          <li>□ cf_pilonas — Dropdown</li>
+          <li>□ cf_klirodoitima — Text</li>
+          <li>□ cf_crm_record_id — Text (back-ref)</li>
+        </ul>
+      </div>
+      <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem;">
+        <div style="font-weight: 700; font-size: 0.82rem; margin-bottom: 0.5rem; color: var(--success);">🏦 Bank Accounts (Paid Through)</div>
+        <ul style="list-style: none; font-size: 0.75rem; color: var(--fg-secondary);">
+          <li>□ Τράπεζα 1 (κύρια)</li>
+          <li>□ Τράπεζα 2 (δευτερεύουσα)</li>
+          <li>□ Ταμείο (μετρητά)</li>
+          <li>□ Λογ. Προκαταβολών</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align: center; padding: 1.5rem 0 0.5rem; font-size: 0.72rem; color: var(--fg-muted);">
+  Mapping: CRM Λογιστήριο ↔ Zoho Books · Org: iasismed (20081707862) · Δεκέμβριος 2026
+</div>
+
+</body>
+</html>
