@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="el">
 <head>
 <meta charset="UTF-8">
@@ -79,6 +79,8 @@ body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--fg)
   .td-api { display: none; }
 }
 </style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
 <div class="page-wrap">
@@ -406,12 +408,35 @@ function toggleObs(rowId, name) {
   if (!isOpen) { ta.focus(); }
 }
 
+// Firebase setup
+const firebaseConfig = {
+  apiKey: "AIzaSyAVPPRhhmiftgUaHD3vrC4ysnUZ7o_Gvvc",
+  authDomain: "smart-ruler-443011-r3.firebaseapp.com",
+  databaseURL: "https://smart-ruler-443011-r3-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "smart-ruler-443011-r3",
+  storageBucket: "smart-ruler-443011-r3.firebasestorage.app",
+  messagingSenderId: "455636745874",
+  appId: "1:455636745874:web:9fbe47fce0706252f7704b"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const obsRef = db.ref('logistirio_obs');
+
+// Debounce timers per field
+const saveTimers = {};
+
 function onObsInput(rowId) {
   const ta = document.getElementById('ta_' + rowId);
   const btn = document.getElementById('btn_' + rowId);
   const hasText = ta.value.trim().length > 0;
   btn.classList.toggle('has-note', hasText);
   updateCount();
+
+  // Debounced save to Firebase
+  clearTimeout(saveTimers[rowId]);
+  saveTimers[rowId] = setTimeout(() => {
+    obsRef.child(rowId).set(ta.value || null);
+  }, 800);
 }
 
 function updateCount() {
@@ -420,6 +445,24 @@ function updateCount() {
   obsCount = c;
   document.getElementById('obs-count').textContent = c;
 }
+
+// Real-time listener — fires on load and whenever anyone changes data
+obsRef.on('value', snapshot => {
+  const data = snapshot.val() || {};
+  document.querySelectorAll('.obs-textarea').forEach(ta => {
+    const rowId = ta.id.replace('ta_', '');
+    // Only update if NOT currently focused (don't overwrite while typing)
+    if (document.activeElement !== ta) {
+      const val = data[rowId] || '';
+      if (ta.value !== val) {
+        ta.value = val;
+        const btn = document.getElementById('btn_' + rowId);
+        if (btn) btn.classList.toggle('has-note', val.trim().length > 0);
+      }
+    }
+  });
+  updateCount();
+});
 
 function copyNotes() {
   const lines = [];
@@ -451,10 +494,11 @@ function copyNotes() {
 }
 
 function clearAll() {
-  if (!confirm('Να διαγραφούν όλες οι παρατηρήσεις;')) return;
+  if (!confirm('Να διαγραφούν όλες οι παρατηρήσεις; Θα διαγραφούν για ΟΛΟΥΣ τους χρήστες.')) return;
   document.querySelectorAll('.obs-textarea').forEach(ta => { ta.value = ''; });
   document.querySelectorAll('.obs-toggle').forEach(b => b.classList.remove('has-note'));
   document.querySelectorAll('.obs-row').forEach(r => r.classList.remove('open'));
+  obsRef.set(null); // clear Firebase
   updateCount();
 }
 
