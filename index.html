@@ -295,10 +295,99 @@ body[data-lang="el"] .en { display: none !important; }
   .content-area { padding: 1rem; }
   section { page-break-inside: avoid; }
 }
+
+/* ===== AUTH GATE ===== */
+#auth-gate {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+}
+#auth-gate.hidden { display: none; }
+.auth-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e2e6ef);
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 4px 24px rgba(26,31,54,0.10);
+  text-align: center;
+}
+.auth-logo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--accent, #2c3e8f);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+.auth-subtitle {
+  font-size: 0.8rem;
+  color: var(--fg-muted, #8792a9);
+  margin-bottom: 2rem;
+}
+.auth-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fg-secondary, #5e6687);
+  text-align: left;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.auth-input {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1.5px solid var(--border, #e2e6ef);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--fg, #1a1f36);
+  background: var(--bg, #f8f9fb);
+  outline: none;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+.auth-input:focus { border-color: var(--accent, #2c3e8f); }
+.auth-input.error { border-color: #dc2626; animation: shake 0.3s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+}
+.auth-btn {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.7rem;
+  background: var(--accent, #2c3e8f);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+.auth-btn:hover { opacity: 0.88; }
+.auth-err {
+  font-size: 0.78rem;
+  color: #dc2626;
+  margin-top: 0.6rem;
+  min-height: 1.1em;
+}
 </style>
 </head>
 <body data-lang="en">
 
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-logo">AFS Technologies</div>
+    <div class="auth-subtitle">Zoho Accounting — Implementation Response</div>
+    <label class="auth-label" for="auth-pw">Κωδικός πρόσβασης</label>
+    <input class="auth-input" type="password" id="auth-pw" placeholder="••••••••" autocomplete="current-password" />
+    <div class="auth-err" id="auth-err"></div>
+    <button class="auth-btn" onclick="checkAuth()">Είσοδος →</button>
+  </div>
+</div>
 <div class="site-tabs" role="tablist">
   <span class="site-tabs-brand">AFS Technologies</span>
   <button class="site-tab active" role="tab" aria-selected="true" onclick="switchTab(1)">
@@ -741,6 +830,35 @@ const observer = new IntersectionObserver(entries => {
 sections.forEach(s => observer.observe(s));
 const archEl = document.getElementById('architecture');
 if (archEl) observer.observe(archEl);
+</script>
+<script>
+(function(){
+  var KEY = 'afs_auth', PASS = 'IASIS2026', TTL = 7 * 24 * 3600 * 1000;
+  var stored = localStorage.getItem(KEY);
+  if (stored && Date.now() - parseInt(stored) < TTL) {
+    document.getElementById('auth-gate').classList.add('hidden');
+  }
+  window.checkAuth = function() {
+    var pw = document.getElementById('auth-pw').value;
+    var inp = document.getElementById('auth-pw');
+    var err = document.getElementById('auth-err');
+    if (pw === PASS) {
+      localStorage.setItem(KEY, Date.now().toString());
+      document.getElementById('auth-gate').classList.add('hidden');
+    } else {
+      inp.classList.add('error');
+      err.textContent = 'Λάθος κωδικός. Δοκίμασε ξανά.';
+      setTimeout(function(){ inp.classList.remove('error'); }, 400);
+      inp.value = '';
+      inp.focus();
+    }
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !document.getElementById('auth-gate').classList.contains('hidden')) {
+      checkAuth();
+    }
+  });
+})();
 </script>
 </body>
 </html>
