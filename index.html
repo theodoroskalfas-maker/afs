@@ -391,14 +391,18 @@ body[data-lang="el"] .en { display: none !important; }
 <div class="site-tabs" role="tablist">
   <span class="site-tabs-brand">AFS Technologies</span>
   <button class="site-tab active" role="tab" aria-selected="true" onclick="switchTab(1)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Αρχικό Scope
+  </button>
+  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(2)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
     <span class="en">Technical Response</span><span class="el">Τεχνική Απάντηση</span>
   </button>
-  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(2)">
+  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(3)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     Πλάνο Υλοποίησης
   </button>
-  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(3)">
+  <button class="site-tab" role="tab" aria-selected="false" onclick="switchTab(4)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
     Module Λογιστήριο
   </button>
@@ -761,7 +765,9 @@ body[data-lang="el"] .en { display: none !important; }
 
 </div>
 
-<iframe class="ip-frame" id="ip-frame" src="implementation_plan.html" title="Πλάνο Υλοποίησης — IASIS/AFS Technologies"></iframe>
+<iframe class="ip-frame" id="scope-frame" src="scope.pdf" style="display:block" title="Αρχικό Scope — IASIS/AFS Technologies"></iframe>
+
+<iframe class="ip-frame" id="ip-frame" src="implementation_plan.html" style="display:none" title="Πλάνο Υλοποίησης — IASIS/AFS Technologies"></iframe>
 
 <iframe class="ip-frame" id="log-frame" src="logistirio.html" style="display:none" title="Module Λογιστήριο — IASIS/AFS Technologies"></iframe>
 
@@ -773,40 +779,26 @@ function switchTab(n) {
   const sidebarOverlay = document.querySelector('.sidebar-overlay');
   const mainDiv = document.querySelector('.main');
   const footer = document.querySelector('.page-footer');
+  const scopeFrame = document.getElementById('scope-frame');
   const ipFrame = document.getElementById('ip-frame');
+  const logFrame = document.getElementById('log-frame');
 
   tabs.forEach((t, i) => {
     t.classList.toggle('active', i === n - 1);
     t.setAttribute('aria-selected', i === n - 1 ? 'true' : 'false');
   });
 
-  const logFrame = document.getElementById('log-frame');
-
-  if (n === 1) {
-    sidebar.style.display = '';
-    menuToggle.style.removeProperty('display');
-    sidebarOverlay.style.display = '';
-    mainDiv.style.display = '';
-    if (footer) footer.style.display = '';
-    ipFrame.style.display = 'none';
-    if (logFrame) logFrame.style.display = 'none';
-  } else if (n === 2) {
-    sidebar.style.display = 'none';
-    menuToggle.style.setProperty('display', 'none', 'important');
-    sidebarOverlay.style.display = 'none';
-    mainDiv.style.display = 'none';
-    if (footer) footer.style.display = 'none';
-    ipFrame.style.display = 'block';
-    if (logFrame) logFrame.style.display = 'none';
-  } else {
-    sidebar.style.display = 'none';
-    menuToggle.style.setProperty('display', 'none', 'important');
-    sidebarOverlay.style.display = 'none';
-    mainDiv.style.display = 'none';
-    if (footer) footer.style.display = 'none';
-    ipFrame.style.display = 'none';
-    if (logFrame) logFrame.style.display = 'block';
-  }
+  // hide all iframes and main content first
+  const hideMain = n !== 2;
+  sidebar.style.display = hideMain ? 'none' : '';
+  if (hideMain) menuToggle.style.setProperty('display', 'none', 'important');
+  else menuToggle.style.removeProperty('display');
+  sidebarOverlay.style.display = hideMain ? 'none' : '';
+  mainDiv.style.display = hideMain ? 'none' : '';
+  if (footer) footer.style.display = hideMain ? 'none' : '';
+  if (scopeFrame) scopeFrame.style.display = n === 1 ? 'block' : 'none';
+  if (ipFrame) ipFrame.style.display = n === 3 ? 'block' : 'none';
+  if (logFrame) logFrame.style.display = n === 4 ? 'block' : 'none';
 }
 
 function setLang(lang) {
