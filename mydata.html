@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myDATA Χαρακτηρισμοί — IASIS/AFS Technologies</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #22263a;
+    --border: #2e3352;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --teal: #14b8a6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-header .icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+  .page-header .subtitle { font-size: 0.85rem; color: var(--text2); margin-top: 4px; }
+  .badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+  }
+  .badge-blue { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  .badge-green { background: rgba(16,185,129,0.2); color: #34d399; }
+  .badge-amber { background: rgba(245,158,11,0.2); color: #fbbf24; }
+
+  /* ── NOTE BOX ── */
+  .info-box {
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 0.85rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--accent2); }
+
+  /* ── COLUMNS 9 LEGEND ── */
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .legend-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .cat-badge {
+    font-size: 0.65rem; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px;
+    white-space: nowrap; flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .legend-item p { font-size: 0.78rem; color: var(--text2); line-height: 1.4; }
+
+  /* ── DOCUMENT TYPE CARDS ── */
+  .section-title {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text3);
+    margin: 28px 0 14px;
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .doc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .doc-card-header {
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .doc-card-header:hover { background: var(--surface2); }
+  .doc-type-pill {
+    font-size: 0.75rem; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .doc-card-header h3 { font-size: 0.95rem; font-weight: 600; flex: 1; }
+  .doc-card-header .toggle-icon {
+    color: var(--text3); font-size: 0.8rem; transition: transform 0.2s;
+  }
+  .doc-card.expanded .toggle-icon { transform: rotate(180deg); }
+
+  .doc-card-body { display: none; padding: 16px 18px; }
+  .doc-card.expanded .doc-card-body { display: block; }
+
+  /* ── CAT TABLE ── */
+  .cat-block { margin-bottom: 16px; }
+  .cat-block:last-child { margin-bottom: 0; }
+  .cat-label {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cat-label .cat-badge { text-transform: none; letter-spacing: 0; }
+  .cat-label .cat-name { color: var(--text2); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+
+  .e3-grid {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .e3-chip {
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    min-width: 160px; max-width: 260px;
+    cursor: default;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .e3-chip:hover {
+    border-color: var(--accent);
+    background: rgba(99,102,241,0.08);
+  }
+  .e3-chip .code {
+    font-family: 'Consolas', 'Cascadia Code', monospace;
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 2px;
+  }
+  .e3-chip .desc {
+    font-size: 0.72rem; color: var(--text2); line-height: 1.3;
+  }
+  .note-chip {
+    font-size: 0.75rem; color: var(--text3); font-style: italic;
+    padding: 6px 10px;
+    background: var(--bg); border: 1px dashed var(--border);
+    border-radius: 7px;
+  }
+
+  /* ── IASIS QUICK REF ── */
+  .quick-ref {
+    background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(168,85,247,0.08));
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 28px;
+  }
+  .quick-ref h2 {
+    font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+    color: var(--accent2);
+  }
+  .quick-ref .sub { font-size: 0.8rem; color: var(--text2); margin-bottom: 16px; }
+
+  .qr-table {
+    width: 100%; border-collapse: collapse; font-size: 0.8rem;
+  }
+  .qr-table th {
+    text-align: left; padding: 8px 12px;
+    background: rgba(99,102,241,0.15);
+    color: var(--text2); font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .qr-table td {
+    padding: 8px 12px; vertical-align: top;
+    border-bottom: 1px solid rgba(46,51,82,0.5);
+  }
+  .qr-table tr:last-child td { border-bottom: none; }
+  .qr-table tr:hover td { background: rgba(99,102,241,0.05); }
+  .code-mono {
+    font-family: 'Consolas', monospace; font-size: 0.72rem;
+    color: var(--accent2); font-weight: 700;
+  }
+  .dot-type {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px; flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--text3);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: gap;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <div class="icon">📊</div>
+  <div>
+    <h1>Συνδυασμοί Χαρακτηρισμών myDATA
+      <span class="badge badge-blue">ΑΑΔΕ v2.0.2</span>
+    </h1>
+    <div class="subtitle">Έγκυροι E3 κωδικοί χαρακτηρισμών ανά τύπο παραστατικού — Σχετικοί τύποι για IASIS / AFS Technologies</div>
+  </div>
+</div>
+
+<!-- INFO -->
+<div class="info-box">
+  <strong>Τι είναι αυτό:</strong> Κάθε παραστατικό που διαβιβάζεται στο myDATA της ΑΑΔΕ πρέπει να φέρει χαρακτηρισμό εσόδων ή εξόδων. Ο χαρακτηρισμός αποτελείται από δύο μέρη: <strong>τιμή Στήλης 9</strong> (κατηγορία γραμμής) και <strong>κωδικό E3</strong> (κωδικός εντύπου Ε3). Μόνο οι παρακάτω συνδυασμοί είναι επιτρεπτοί ανά τύπο παραστατικού. Η λίστα αφορά αποκλειστικά τους τύπους <strong>εξόδων/δαπανών</strong> που χρησιμοποιεί η IASIS.
+</div>
+
+<!-- LEGEND -->
+<div class="section-title">Τιμές Στήλης 9 — Κατηγορίες Γραμμών Παραστατικού</div>
+<div class="legend">
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa">cat2_1</span>
+    <p>Αγορές αγαθών — Εμπορεύματα</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(16,185,129,0.2);color:#34d399">cat2_2</span>
+    <p>Αγορές αγαθών — Πρώτες ύλες / αναλώσιμα</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(168,85,247,0.2);color:#c084fc">cat2_3</span>
+    <p>Λήψη Υπηρεσιών (+)</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24">cat2_4</span>
+    <p>Αγορά Παγίων (+)</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+    <p>Λοιπές Αγορές (+)</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(20,184,166,0.2);color:#2dd4bf">cat2_6</span>
+    <p>Μισθοδοσία</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(99,102,241,0.2);color:#818cf8">cat2_7</span>
+    <p>Αγορές για λογαριασμό τρίτων</p>
+  </div>
+  <div class="legend-item">
+    <span class="cat-badge" style="background:rgba(100,116,139,0.2);color:#94a3b8">cat2_95</span>
+    <p>Λοιπά πληροφοριακά στοιχεία εξόδων (δεν ενημερώνει E3)</p>
+  </div>
+</div>
+
+<!-- DOCUMENT TYPES -->
+<div class="section-title">Τύποι Παραστατικών — Επιτρεπτοί Συνδυασμοί Εξόδων</div>
+<div class="doc-grid">
+
+  <!-- 2.1 -->
+  <div class="doc-card expanded" id="card-21">
+    <div class="doc-card-header" onclick="toggle('card-21')">
+      <span class="doc-type-pill" style="background:rgba(99,102,241,0.2);color:#818cf8">2.1</span>
+      <h3>Τιμολόγιο Παροχής <span style="color:var(--text3);font-weight:400;font-size:0.85rem">(ο πιο συχνός τύπος για IASIS)</span></h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa">cat2_1</span>
+          <span class="cat-name">Αγορές αγαθών — Εμπορεύματα</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_102_001</span><span class="desc">Αγορές εμπορευμάτων — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_102_003</span><span class="desc">Αγορές εμπορευμάτων — λιανική</span></div>
+          <div class="e3-chip"><span class="code">E3_102_006</span><span class="desc">Αγορές εμπορευμάτων — Ενδοκοιν. αποκτήσεις αρ.39α</span></div>
+          <div class="e3-chip"><span class="code">E3_313_001</span><span class="desc">Λοιπές αγορές — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_313_005</span><span class="desc">Λοιπές αγορές — λοιπά</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(16,185,129,0.2);color:#34d399">cat2_2</span>
+          <span class="cat-name">Αγορές πρώτων υλών / αναλωσίμων</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_202_001</span><span class="desc">Αγορές πρώτων υλών — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_202_005</span><span class="desc">Αγορές πρώτων υλών — λοιπά</span></div>
+          <div class="e3-chip"><span class="code">E3_302_001</span><span class="desc">Λήψη υπηρεσιών — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_302_005</span><span class="desc">Λήψη υπηρεσιών — λοιπά</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(168,85,247,0.2);color:#c084fc">cat2_3</span>
+          <span class="cat-name">Λήψη Υπηρεσιών — ✦ Κύρια κατηγορία για IASIS</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_585_001</span><span class="desc">Προμήθειες / Αμοιβές διαμεσολαβούντων</span></div>
+          <div class="e3-chip"><span class="code">E3_585_002</span><span class="desc">Δαπάνες από Συνδεδεμένες Επιχειρήσεις</span></div>
+          <div class="e3-chip"><span class="code">E3_585_004</span><span class="desc">Αγορές</span></div>
+          <div class="e3-chip"><span class="code">E3_585_005</span><span class="desc">Λήψη υπηρεσιών</span></div>
+          <div class="e3-chip"><span class="code">E3_585_006</span><span class="desc">Δαπάνες Μισθοδοσίας</span></div>
+          <div class="e3-chip"><span class="code">E3_585_008</span><span class="desc">Τόκοι δανείων και χρηματοοικονομικά έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_585_009</span><span class="desc">Αποσβέσεις ενσωμάτων παγίων / δικαιωμάτων χρήσης</span></div>
+          <div class="e3-chip"><span class="code">E3_585_011</span><span class="desc">Προβλέψεις</span></div>
+          <div class="e3-chip"><span class="code">E3_585_012</span><span class="desc">Λοιπά Συνήθη Έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_585_013</span><span class="desc">Τεκμαρτό Μίσθωμα</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_014</span><span class="desc">Διάφορα Λειτουργικά Έξοδα</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_015</span><span class="desc">Έξοδα Διατροφής και Φιλοξενίας</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_016</span><span class="desc">Επιδόματα Εργαζομένων</span></div>
+          <div class="e3-chip"><span class="code">E3_586</span><span class="desc">Χρεωστικοί Τόκοι και Συναφή Έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_581_003</span><span class="desc">Ασφαλιστικές εισφορές εργαζομένων</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24">cat2_4</span>
+          <span class="cat-name">Αγορά Παγίων</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_585_001–016</span><span class="desc">Όλοι οι E3_585_xxx χαρακτηρισμοί δαπανών</span></div>
+          <div class="e3-chip"><span class="code">E3_586</span><span class="desc">Χρεωστικοί Τόκοι</span></div>
+          <div class="e3-chip"><span class="code">E3_102_001/003/004/005</span><span class="desc">Αγορές εμπορευμάτων</span></div>
+          <div class="e3-chip"><span class="code">E3_202_001/003/004</span><span class="desc">Αγορές πρώτων υλών</span></div>
+          <div class="e3-chip"><span class="code">E3_302_001/003/004</span><span class="desc">Λήψη υπηρεσιών / αγορά παγίων</span></div>
+          <div class="e3-chip"><span class="code">E3_313_001/003/004</span><span class="desc">Λοιπές αγορές</span></div>
+          <div class="e3-chip"><span class="code">E3_581_003</span><span class="desc">Ασφαλιστικές εισφορές εργαζομένων</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+          <span class="cat-name">Λοιπές Αγορές</span>
+        </div>
+        <div class="e3-grid">
+          <span class="note-chip">Ίδιοι κωδικοί με cat2_4, επιπλέον: E3_882_001, E3_883_001 (αγορές παγίων)</span>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(99,102,241,0.2);color:#818cf8">cat2_7</span>
+          <span class="cat-name">Αγορές για λογαριασμό τρίτων</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_882_001/003/004</span><span class="desc">Αγορές ενσωμάτων παγίων (χονδρ./λιαν./εξωτ.)</span></div>
+          <div class="e3-chip"><span class="code">E3_883_001/003/004</span><span class="desc">Αγορές άυλων παγίων (χονδρ./λιαν./εξωτ.)</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 13.1 -->
+  <div class="doc-card" id="card-131">
+    <div class="doc-card-header" onclick="toggle('card-131')">
+      <span class="doc-type-pill" style="background:rgba(16,185,129,0.2);color:#34d399">13.1</span>
+      <h3>Έξοδα — Αγορές Λιανικών Συναλλαγών ημεδαπής/αλλοδαπής</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa">cat2_1</span>
+          <span class="cat-name">Αγορές αγαθών — Εμπορεύματα</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_102_001</span><span class="desc">Αγορές εμπορευμάτων — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_102_002</span><span class="desc">Αγορές εμπορευμάτων — λιανική (αναγράφοντες βιβλία)</span></div>
+          <div class="e3-chip"><span class="code">E3_102_003</span><span class="desc">Αγορές εμπορευμάτων — λιανική</span></div>
+          <div class="e3-chip"><span class="code">E3_102_006</span><span class="desc">Αγορές εμπορευμάτων — Ενδοκοιν. αρ.39α</span></div>
+          <div class="e3-chip"><span class="code">E3_313_001</span><span class="desc">Λοιπές αγορές — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_313_002</span><span class="desc">Λοιπές αγορές — λιανική (αναγράφοντες)</span></div>
+          <div class="e3-chip"><span class="code">E3_313_005</span><span class="desc">Λοιπές αγορές — λοιπά</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(16,185,129,0.2);color:#34d399">cat2_2</span>
+          <span class="cat-name">Πρώτες ύλες / αναλώσιμα</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_202_001</span><span class="desc">Αγορές πρώτων υλών — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_202_002</span><span class="desc">Αγορές πρώτων υλών — λιανική (αναγράφοντες)</span></div>
+          <div class="e3-chip"><span class="code">E3_202_005</span><span class="desc">Αγορές πρώτων υλών — λοιπά</span></div>
+          <div class="e3-chip"><span class="code">E3_302_001</span><span class="desc">Λήψη υπηρεσιών — χονδρική</span></div>
+          <div class="e3-chip"><span class="code">E3_302_002</span><span class="desc">Λήψη υπηρεσιών — λιανική (αναγράφοντες)</span></div>
+          <div class="e3-chip"><span class="code">E3_302_005</span><span class="desc">Λήψη υπηρεσιών — λοιπά</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(168,85,247,0.2);color:#c084fc">cat2_3</span>
+          <span class="cat-name">Λήψη Υπηρεσιών — ✦ Κύρια κατηγορία για IASIS</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip"><span class="code">E3_585_001</span><span class="desc">Προμήθειες / Αμοιβές διαμεσολαβούντων</span></div>
+          <div class="e3-chip"><span class="code">E3_585_002</span><span class="desc">Δαπάνες από Συνδεδεμένες Επιχειρήσεις</span></div>
+          <div class="e3-chip"><span class="code">E3_585_004</span><span class="desc">Αγορές</span></div>
+          <div class="e3-chip"><span class="code">E3_585_005</span><span class="desc">Λήψη υπηρεσιών</span></div>
+          <div class="e3-chip"><span class="code">E3_585_006</span><span class="desc">Δαπάνες Μισθοδοσίας</span></div>
+          <div class="e3-chip"><span class="code">E3_585_008</span><span class="desc">Τόκοι δανείων και χρηματοοικονομικά έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_585_009</span><span class="desc">Αποσβέσεις ενσωμάτων παγίων</span></div>
+          <div class="e3-chip"><span class="code">E3_585_011</span><span class="desc">Προβλέψεις</span></div>
+          <div class="e3-chip"><span class="code">E3_585_012</span><span class="desc">Λοιπά Συνήθη Έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_585_013</span><span class="desc">Τεκμαρτό Μίσθωμα</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_014</span><span class="desc">Διάφορα Λειτουργικά Έξοδα</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_015</span><span class="desc">Έξοδα Διατροφής και Φιλοξενίας</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_016</span><span class="desc">Επιδόματα Εργαζομένων</span></div>
+          <div class="e3-chip"><span class="code">E3_586</span><span class="desc">Χρεωστικοί Τόκοι και Συναφή Έξοδα</span></div>
+          <div class="e3-chip"><span class="code">E3_581_003</span><span class="desc">Ασφαλιστικές εισφορές εργαζομένων</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(245,158,11,0.2);color:#fbbf24">cat2_4</span>
+          <span class="cat-name">Αγορά Παγίων</span>
+        </div>
+        <div class="e3-grid">
+          <span class="note-chip">Ίδιοι κωδικοί με cat2_3 (E3_585_xxx, E3_586, E3_581_003) επιπλέον: E3_882_001/002, E3_883_001/002 (αγορές παγίων), E3_102/202/302/313 (αγορές αγαθών/υπηρεσιών)</span>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+          <span class="cat-name">Λοιπές Αγορές</span>
+        </div>
+        <div class="e3-grid">
+          <span class="note-chip">Ίδιοι κωδικοί με cat2_4 (συμπεριλαμβανομένων E3_882/883)</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 13.4 -->
+  <div class="doc-card" id="card-134">
+    <div class="doc-card-header" onclick="toggle('card-134')">
+      <span class="doc-type-pill" style="background:rgba(20,184,166,0.2);color:#2dd4bf">13.4</span>
+      <h3>Συνδρομές</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(168,85,247,0.2);color:#c084fc">cat2_3</span>
+          <span class="cat-name">Λήψη Υπηρεσιών</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_016</span><span class="desc">Επιδόματα Εργαζομένων</span></div>
+        </div>
+      </div>
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+          <span class="cat-name">Λοιπές Αγορές</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_016</span><span class="desc">Επιδόματα Εργαζομένων</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 14.5 -->
+  <div class="doc-card" id="card-145">
+    <div class="doc-card-header" onclick="toggle('card-145')">
+      <span class="doc-type-pill" style="background:rgba(245,158,11,0.2);color:#fbbf24">14.5</span>
+      <h3>ΕΦΚΑ και λοιποί Ασφαλιστικοί Οργανισμοί</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+          <span class="cat-name">Λοιπές Αγορές</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip" style="border-color:rgba(245,158,11,0.3)"><span class="code">E3_585_007</span><span class="desc">Ασφαλιστικές εισφορές / ΕΦΚΑ (εργοδότη)</span></div>
+          <div class="e3-chip"><span class="code">E3_588</span><span class="desc">Λοιπά Λειτουργικά Αποτελέσματα (Χρεωστικά)</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 16.1 -->
+  <div class="doc-card" id="card-161">
+    <div class="doc-card-header" onclick="toggle('card-161')">
+      <span class="doc-type-pill" style="background:rgba(239,68,68,0.2);color:#f87171">16.1</span>
+      <h3>Ενοίκια — Έξοδο</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(239,68,68,0.2);color:#f87171">cat2_5</span>
+          <span class="cat-name">Λοιπές Αγορές</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_014</span><span class="desc">Διάφορα Λειτουργικά Έξοδα</span></div>
+          <div class="e3-chip" style="border-color:rgba(99,102,241,0.4)"><span class="code">E3_585_016</span><span class="desc">Επιδόματα Εργαζομένων</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 17.1 -->
+  <div class="doc-card" id="card-171">
+    <div class="doc-card-header" onclick="toggle('card-171')">
+      <span class="doc-type-pill" style="background:rgba(20,184,166,0.2);color:#2dd4bf">17.1</span>
+      <h3>Μισθοδοσία</h3>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="doc-card-body">
+
+      <div class="cat-block">
+        <div class="cat-label">
+          <span class="cat-badge" style="background:rgba(20,184,166,0.2);color:#2dd4bf">cat2_6</span>
+          <span class="cat-name">Μισθοδοσία</span>
+        </div>
+        <div class="e3-grid">
+          <div class="e3-chip" style="border-color:rgba(20,184,166,0.3)"><span class="code">E3_581_001</span><span class="desc">Παροχές σε εργαζόμενους — Μεικτές αποδοχές</span></div>
+          <div class="e3-chip" style="border-color:rgba(20,184,166,0.3)"><span class="code">E3_581_002</span><span class="desc">Παροχές σε εργαζόμενους — Παρακρατηθέντες φόροι</span></div>
+          <div class="e3-chip" style="border-color:rgba(20,184,166,0.3)"><span class="code">E3_581_003</span><span class="desc">Παροχές σε εργαζόμενους — Ασφαλιστικές εισφορές εργαζομένων</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- IASIS QUICK REFERENCE -->
+<div class="quick-ref">
+  <h2>⭐ Χαρακτηρισμοί Προτεραιότητας για IASIS</h2>
+  <p class="sub">Οι πιο συχνά χρησιμοποιούμενοι κωδικοί E3 βάσει της φύσης δραστηριότητας της IASIS (φορέας κοινωνικής φροντίδας)</p>
+  <table class="qr-table">
+    <thead>
+      <tr>
+        <th>Κωδικός E3</th>
+        <th>Περιγραφή</th>
+        <th>Τύποι Παραστατικών</th>
+        <th>Στήλη 9 (cat2)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="code-mono">E3_585_015</span></td>
+        <td>Έξοδα Διατροφής και Φιλοξενίας</td>
+        <td>2.1 · 13.1</td>
+        <td>cat2_3 · cat2_4 · cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_014</span></td>
+        <td>Διάφορα Λειτουργικά Έξοδα</td>
+        <td>2.1 · 13.1 · 16.1</td>
+        <td>cat2_3 · cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_012</span></td>
+        <td>Λοιπά Συνήθη Έξοδα</td>
+        <td>2.1 · 13.1</td>
+        <td>cat2_3 · cat2_4 · cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_005</span></td>
+        <td>Λήψη υπηρεσιών</td>
+        <td>2.1 · 13.1</td>
+        <td>cat2_3 · cat2_4 · cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_006</span></td>
+        <td>Δαπάνες Μισθοδοσίας</td>
+        <td>2.1 · 13.1</td>
+        <td>cat2_3 · cat2_4 · cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_007</span></td>
+        <td>Ασφαλιστικές εισφορές / ΕΦΚΑ (εργοδότη)</td>
+        <td>14.5</td>
+        <td>cat2_5</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_581_001</span></td>
+        <td>Μεικτές αποδοχές εργαζομένων</td>
+        <td>17.1</td>
+        <td>cat2_6</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_581_002</span></td>
+        <td>Παρακρατηθέντες φόροι εργαζομένων</td>
+        <td>17.1</td>
+        <td>cat2_6</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_581_003</span></td>
+        <td>Ασφαλιστικές εισφορές εργαζομένων</td>
+        <td>2.1 · 13.1 · 17.1</td>
+        <td>cat2_3 · cat2_6</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_302_001</span></td>
+        <td>Λήψη υπηρεσιών — χονδρική</td>
+        <td>2.1 · 13.1</td>
+        <td>cat2_2 · cat2_4</td>
+      </tr>
+      <tr>
+        <td><span class="code-mono">E3_585_016</span></td>
+        <td>Επιδόματα Εργαζομένων</td>
+        <td>2.1 · 13.1 · 13.4 · 16.1</td>
+        <td>cat2_3 · cat2_5</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Πηγή: ΑΑΔΕ — Συνδυασμοί Χαρακτηρισμών myDATA v2.0.2 | IASIS / AFS Technologies Implementation</span>
+  <span>AFS Zoho Implementation © 2026</span>
+</div>
+
+<script>
+function toggle(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('expanded');
+}
+</script>
+
+</body>
+</html>
