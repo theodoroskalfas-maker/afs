@@ -250,7 +250,7 @@ h2:first-of-type { margin-top: 0; }
         <div class="tl-line"></div>
       </div>
       <div class="tl-content">
-        <div class="tl-phase">Φάση Α — Εβδομάδα 1</div>
+        <div class="tl-phase">Φάση Α</div>
         <div class="tl-title">Απογραφή & Καθαρισμός Δεδομένων</div>
         <div class="tl-desc">Εξαγωγή εγγραφών από το Module Λογιστήριο. Καθαρισμός διπλότυπων, ακυρωμένων, και draft εγγραφών. Επαλήθευση ΑΦΜ με TAXIS.</div>
         <ul class="tl-checklist">
@@ -259,7 +259,6 @@ h2:first-of-type { margin-top: 0; }
           <li>Mapping λογιστικών κωδικών CRM → CoA Books</li>
           <li>Mapping κέντρων κόστους CRM → Books Projects</li>
         </ul>
-        <span class="tl-duration">~3–5 ημέρες</span>
       </div>
     </div>
 
@@ -269,7 +268,7 @@ h2:first-of-type { margin-top: 0; }
         <div class="tl-line"></div>
       </div>
       <div class="tl-content">
-        <div class="tl-phase">Φάση Β — Εβδομάδα 2</div>
+        <div class="tl-phase">Φάση Β</div>
         <div class="tl-title">Setup Zoho Books (Chart of Accounts, Vendors)</div>
         <div class="tl-desc">Δημιουργία λογαριασμών χρέωσης, κέντρων κόστους, τραπεζικών λογαριασμών και λίστας Vendors στο Zoho Books. Αυτό είναι το θεμέλιο — πρέπει να γίνει πριν από οποιοδήποτε import.</div>
         <ul class="tl-checklist">
@@ -278,7 +277,6 @@ h2:first-of-type { margin-top: 0; }
           <li>Σύνδεση τραπεζικού λογαριασμού (Enet)</li>
           <li>Ρύθμιση myDATA integration</li>
         </ul>
-        <span class="tl-duration">~3–4 ημέρες</span>
       </div>
     </div>
 
@@ -288,7 +286,7 @@ h2:first-of-type { margin-top: 0; }
         <div class="tl-line"></div>
       </div>
       <div class="tl-content">
-        <div class="tl-phase">Φάση Γ — Εβδομάδα 3</div>
+        <div class="tl-phase">Φάση Γ</div>
         <div class="tl-title">Bulk Import Τιμολογίων τρέχοντος έτους</div>
         <div class="tl-desc">Import τιμολογίων τρέχοντος έτους ως Expenses στο Zoho Books. Για κάθε εγγραφή: mapping λογ. κωδικού, ανάθεση Vendor, σύνδεση SCAN. Validation πριν από go-live.</div>
         <ul class="tl-checklist">
@@ -298,7 +296,6 @@ h2:first-of-type { margin-top: 0; }
           <li>Full import υπολοίπων εγγραφών</li>
           <li>Ενημέρωση CRM: προσθήκη books_expense_id</li>
         </ul>
-        <span class="tl-duration">~4–5 ημέρες</span>
       </div>
     </div>
 
@@ -308,7 +305,7 @@ h2:first-of-type { margin-top: 0; }
         <div class="tl-line"></div>
       </div>
       <div class="tl-content">
-        <div class="tl-phase">Φάση Δ — Εβδομάδα 4</div>
+        <div class="tl-phase">Φάση Δ</div>
         <div class="tl-title">Validation, Automation & Go-Live</div>
         <div class="tl-desc">Τελικός έλεγχος: συγκρίνονται τα σύνολα Books vs CRM. Ενεργοποίηση automations (Zoho Flow). Εκπαίδευση χρηστών. Go-live.</div>
         <ul class="tl-checklist">
@@ -316,9 +313,8 @@ h2:first-of-type { margin-top: 0; }
           <li>Ενεργοποίηση Zoho Flow automations</li>
           <li>Test end-to-end: νέα εγγραφή CRM → Books → myDATA</li>
           <li>Εκπαίδευση λογιστηρίου IASIS (1–2 ώρες)</li>
-          <li>Go-live & παρακολούθηση 1η εβδομάδα</li>
+          <li>Go-live & παρακολούθηση αρχική περίοδος</li>
         </ul>
-        <span class="tl-duration">~3–4 ημέρες</span>
       </div>
     </div>
 
@@ -327,7 +323,7 @@ h2:first-of-type { margin-top: 0; }
   <div class="warn-box">
     <div class="warn-title">⚠️ Σημαντική Παρατήρηση</div>
     <div class="warn-body">
-      Τα ιστορικά δεδομένα (παραστατικά &gt; 1 έτος) <strong>δεν διαγράφονται</strong> από το CRM μετά το migration — παραμένουν ως αρχείο αναφοράς. Το Zoho Books γίνεται το authoritative σύστημα μόνο για νέες εγγραφές και για τιμολόγια που μεταφέρθηκαν ρητά. Η παράλληλη λειτουργία (CRM + Books) για τις πρώτες 4 εβδομάδες είναι <strong>σκόπιμη</strong> — επιτρέπει επαλήθευση πριν από πλήρη μετάβαση.
+      Τα ιστορικά δεδομένα (παραστατικά &gt; 1 έτος) <strong>δεν διαγράφονται</strong> από το CRM μετά το migration — παραμένουν ως αρχείο αναφοράς. Το Zoho Books γίνεται το authoritative σύστημα μόνο για νέες εγγραφές και για τιμολόγια που μεταφέρθηκαν ρητά. Η παράλληλη λειτουργία (CRM + Books) για την αρχική μεταβατική περίοδο είναι <strong>σκόπιμη</strong> — επιτρέπει επαλήθευση πριν από πλήρη μετάβαση.
     </div>
   </div>
 
