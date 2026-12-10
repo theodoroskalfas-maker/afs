@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Αυτοματισμοί — IASIS/AFS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --fg: #1a1f36;
+  --fg-secondary: #5e6687;
+  --fg-muted: #8792a9;
+  --accent: #2c3e8f;
+  --accent-light: #eef1fb;
+  --border: #e2e6ef;
+  --border-subtle: #eef0f5;
+  --shadow-sm: 0 1px 2px rgba(26,31,54,0.04);
+  --shadow: 0 1px 3px rgba(26,31,54,0.06), 0 1px 2px rgba(26,31,54,0.04);
+  --shadow-md: 0 4px 16px rgba(26,31,54,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --crm: #e05d44; --crm-bg: #fff5f3;
+  --books: #2563eb; --books-bg: #eff5ff;
+  --mydata: #059669; --mydata-bg: #ecfdf5;
+  --flow: #7c3aed; --flow-bg: #f3f0ff;
+  --notif: #d97706; --notif-bg: #fffbeb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--fg); }
+.page-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.7rem; font-weight: 800; margin-bottom: 0.4rem; }
+.subtitle { color: var(--fg-secondary); font-size: 0.9rem; margin-bottom: 2.5rem; }
+h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 1.1rem; }
+
+/* ── Legend ── */
+.legend { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 2.5rem; }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 600; color: var(--fg-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Automation cards ── */
+.auto-grid { display: flex; flex-direction: column; gap: 1rem; }
+.auto-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s;
+}
+.auto-card:hover { box-shadow: var(--shadow-md); }
+.auto-header {
+  display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--border-subtle); cursor: pointer;
+  user-select: none;
+}
+.auto-num {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.auto-title { font-weight: 700; font-size: 0.9rem; flex: 1; }
+.auto-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tag {
+  font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.tag-crm { background: var(--crm-bg); color: var(--crm); }
+.tag-books { background: var(--books-bg); color: var(--books); }
+.tag-mydata { background: var(--mydata-bg); color: var(--mydata); }
+.tag-flow { background: var(--flow-bg); color: var(--flow); }
+.tag-notif { background: var(--notif-bg); color: var(--notif); }
+.auto-toggle { color: var(--fg-muted); font-size: 0.75rem; flex-shrink: 0; transition: transform 0.2s; }
+.auto-card.open .auto-toggle { transform: rotate(180deg); }
+
+.auto-body { padding: 1rem 1.1rem; display: none; }
+.auto-card.open .auto-body { display: block; }
+
+.trigger-action {
+  display: grid; grid-template-columns: 1fr 36px 1fr; align-items: start; gap: 0; margin-bottom: 0.9rem;
+}
+.trigger-box, .action-box {
+  background: var(--bg); border-radius: var(--radius-sm); padding: 0.75rem;
+}
+.box-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); margin-bottom: 0.4rem; }
+.box-title { font-size: 0.82rem; font-weight: 600; color: var(--fg); margin-bottom: 0.3rem; }
+.box-desc { font-size: 0.75rem; color: var(--fg-secondary); line-height: 1.6; }
+.ta-arrow {
+  display: flex; align-items: center; justify-content: center; padding-top: 1rem;
+  color: var(--fg-muted); font-size: 0.9rem;
+}
+.conditions { margin-bottom: 0.9rem; }
+.conditions-title { font-size: 0.72rem; font-weight: 700; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+.cond-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cond-pill {
+  background: #f1f2f8; border: 1px solid var(--border); border-radius: 999px;
+  font-size: 0.72rem; color: var(--fg-secondary); padding: 0.2rem 0.65rem;
+  display: flex; align-items: center; gap: 0.3rem;
+}
+.cond-pill::before { content: '✓'; color: var(--mydata); font-size: 0.65rem; font-weight: 800; }
+.note-box {
+  background: var(--accent-light); border: 1px solid #c5cfef; border-radius: var(--radius-sm);
+  padding: 0.65rem 0.9rem; font-size: 0.78rem; color: var(--accent);
+}
+
+/* ── Summary table ── */
+.summary { margin-top: 2.5rem; }
+.summary-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.summary-table th {
+  background: var(--accent); color: #fff; font-weight: 700; font-size: 0.72rem;
+  text-transform: uppercase; letter-spacing: 0.04em; padding: 0.6rem 0.9rem; text-align: left;
+}
+.summary-table th:first-child { border-radius: 8px 0 0 0; }
+.summary-table th:last-child { border-radius: 0 8px 0 0; }
+.summary-table td { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.summary-table tr:hover td { background: #f7f8fc; }
+.trigger-label { color: var(--crm); font-weight: 600; }
+.action-label { color: var(--books); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .trigger-action { grid-template-columns: 1fr; }
+  .ta-arrow { display: none; }
+  .page-wrap { padding: 1.25rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <h1>Αυτοματισμοί (Automation Map)</h1>
+  <p class="subtitle">Χάρτης όλων των αυτόματων ενεργειών — trigger, conditions, action — στο Zoho ecosystem IASIS/AFS</p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--crm)"></div> Zoho CRM / Λογιστήριο</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--books)"></div> Zoho Books</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--mydata)"></div> myDATA / ΑΑΔΕ</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--flow)"></div> Zoho Flow / Deluge</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--notif)"></div> Email / Ειδοποιήσεις</div>
+  </div>
+
+  <div class="auto-grid">
+
+    <!-- AUTO 1 -->
+    <div class="auto-card open">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">1</div>
+        <div class="auto-title">Νέα εγγραφή CRM → Expense στο Books</div>
+        <div class="auto-tags">
+          <span class="tag tag-crm">CRM</span>
+          <span class="tag tag-books">Books</span>
+          <span class="tag tag-flow">Flow</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Νέα / ενημερωμένη εγγραφή στο Module Λογιστήριο</div>
+            <div class="box-desc">Zoho CRM ενεργοποιεί το Flow όταν αποθηκευτεί εγγραφή (create ή update) με κατάσταση «Για καταχώρηση».</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Δημιουργία Expense / Bill στο Zoho Books</div>
+            <div class="box-desc">Zoho Flow καλεί το Books API: δημιουργεί Expense με Vendor, ποσό, λογαριασμό χρέωσης και συνημμένο (SCAN) από το CRM record.</div>
+          </div>
+        </div>
+        <div class="conditions">
+          <div class="conditions-title">Conditions</div>
+          <div class="cond-list">
+            <span class="cond-pill">Καθαρή Αξία &gt; 0</span>
+            <span class="cond-pill">ΑΦΜ Εκδότη συμπληρωμένο</span>
+            <span class="cond-pill">Αρ. Παραστατικού συμπληρωμένο</span>
+          </div>
+        </div>
+        <div class="note-box">Το mapping Λογιστικός Κωδικός CRM → CoA Books ορίζεται σε lookup table κατά την υλοποίηση (π.χ. κωδ. 50 → λογ. 0660).</div>
+      </div>
+    </div>
+
+    <!-- AUTO 2 -->
+    <div class="auto-card">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">2</div>
+        <div class="auto-title">Expense εγκρίθηκε → Αποστολή myDATA</div>
+        <div class="auto-tags">
+          <span class="tag tag-books">Books</span>
+          <span class="tag tag-mydata">myDATA</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Status Expense/Bill → "Approved" στο Zoho Books</div>
+            <div class="box-desc">Ο λογιστής AFS επαληθεύει και εγκρίνει την εγγραφή στο Books.</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Αυτόματη υποβολή χαρακτηρισμών στο myDATA</div>
+            <div class="box-desc">Zoho Books myDATA integration στέλνει category2_x + κωδικό E3 στην ΑΑΔΕ. Λαμβάνει ΜΑΡΚ και το αποθηκεύει στο expense record.</div>
+          </div>
+        </div>
+        <div class="conditions">
+          <div class="conditions-title">Conditions</div>
+          <div class="cond-list">
+            <span class="cond-pill">myDATA enabled στο Books org</span>
+            <span class="cond-pill">Τύπος τιμολογίου εγκεκριμένος</span>
+            <span class="cond-pill">ΑΦΜ προμηθευτή έγκυρο</span>
+          </div>
+        </div>
+        <div class="note-box">Τα myDATA χαρακτηριστικά (category2_x, E3) ορίζονται στον πίνακα αντιστοίχισης — βλ. tab «myDATA Χαρακτηρισμοί».</div>
+      </div>
+    </div>
+
+    <!-- AUTO 3 -->
+    <div class="auto-card">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">3</div>
+        <div class="auto-title">ΜΑΡΚ ελήφθη → Ενημέρωση CRM record</div>
+        <div class="auto-tags">
+          <span class="tag tag-mydata">myDATA</span>
+          <span class="tag tag-crm">CRM</span>
+          <span class="tag tag-flow">Flow</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Expense Books λαμβάνει ΜΑΡΚ από ΑΑΔΕ</div>
+            <div class="box-desc">Webhook ή polling από το Zoho Books ανιχνεύει ότι το πεδίο ΜΑΡΚ συμπληρώθηκε στο expense record.</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Ενημέρωση εγγραφής Λογιστηρίου CRM</div>
+            <div class="box-desc">Zoho Flow ενημερώνει το αντίστοιχο CRM record: προσθέτει ΜΑΡΚ, αλλάζει status σε «Υποβλήθηκε myDATA».</div>
+          </div>
+        </div>
+        <div class="note-box">Bidirectional sync: η ΑΑΔΕ είναι authoritative για το ΜΑΡΚ. Χωρίς ΜΑΡΚ το παραστατικό δεν θεωρείται υποβεβλημένο.</div>
+      </div>
+    </div>
+
+    <!-- AUTO 4 -->
+    <div class="auto-card">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">4</div>
+        <div class="auto-title">Ημερομηνία πληρωμής → Υπενθύμιση λογιστή</div>
+        <div class="auto-tags">
+          <span class="tag tag-books">Books</span>
+          <span class="tag tag-notif">Email</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Πεδίο «Προγραμματισμός Πληρωμής» = σήμερα + 2 μέρες</div>
+            <div class="box-desc">Scheduled workflow στο Zoho Books (ή CRM) τρέχει κάθε πρωί και εντοπίζει ανεξόφλητες εγγραφές με πλησιάζουσα ημερομηνία.</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Email ειδοποίηση στον λογιστή AFS</div>
+            <div class="box-desc">Αποστολή email με λίστα παραστατικών προς πληρωμή, ποσά, και link στο Zoho Books payment page.</div>
+          </div>
+        </div>
+        <div class="conditions">
+          <div class="conditions-title">Conditions</div>
+          <div class="cond-list">
+            <span class="cond-pill">Για Πληρωμή = true</span>
+            <span class="cond-pill">Δεν εξοφλήθηκε ακόμα</span>
+          </div>
+        </div>
+        <div class="note-box">Το χρονικό παράθυρο ειδοποίησης (2 μέρες) ρυθμίζεται κατά την υλοποίηση βάσει των SLA του IASIS.</div>
+      </div>
+    </div>
+
+    <!-- AUTO 5 -->
+    <div class="auto-card">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">5</div>
+        <div class="auto-title">Τραπεζικό extract → Bank Reconciliation</div>
+        <div class="auto-tags">
+          <span class="tag tag-books">Books</span>
+          <span class="tag tag-crm">CRM</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Import τραπεζικού extract στο Zoho Books</div>
+            <div class="box-desc">Ο λογιστής AFS εισάγει το Enet bank statement (CSV/OFX) στο Zoho Books Banking module.</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Αυτόματη αντιστοίχιση κινήσεων & ενημέρωση CRM</div>
+            <div class="box-desc">Zoho Books συμφωνεί κινήσεις με ανοικτά expenses. Για κάθε συμφωνία: κλείνει την υποχρέωση, Flow ενημερώνει το CRM record (Για Πληρωμή → false, Ημερ. Εξόφλησης → σήμερα).</div>
+          </div>
+        </div>
+        <div class="note-box">Μη αντιστοιχισμένες κινήσεις εμφανίζονται στη λίστα «Uncategorized» του Books για χειροκίνητο έλεγχο λογιστή.</div>
+      </div>
+    </div>
+
+    <!-- AUTO 6 -->
+    <div class="auto-card">
+      <div class="auto-header" onclick="this.closest('.auto-card').classList.toggle('open')">
+        <div class="auto-num">6</div>
+        <div class="auto-title">Νέος προμηθευτής CRM → Vendor στο Books</div>
+        <div class="auto-tags">
+          <span class="tag tag-crm">CRM</span>
+          <span class="tag tag-books">Books</span>
+          <span class="tag tag-flow">Flow</span>
+        </div>
+        <div class="auto-toggle">▼</div>
+      </div>
+      <div class="auto-body">
+        <div class="trigger-action">
+          <div class="trigger-box">
+            <div class="box-label">Trigger</div>
+            <div class="box-title">Νέος ΑΦΜ εμφανίζεται στο Module Λογιστήριο</div>
+            <div class="box-desc">Πρώτη φορά που ένας ΑΦΜ καταχωρείται στο CRM — δεν υπάρχει ήδη στο lookup field.</div>
+          </div>
+          <div class="ta-arrow">→</div>
+          <div class="action-box">
+            <div class="box-label">Action</div>
+            <div class="box-title">Αυτόματη δημιουργία Vendor στο Zoho Books</div>
+            <div class="box-desc">Flow δημιουργεί νέο Vendor record (Επωνυμία, ΑΦΜ, διεύθυνση) και επιστρέφει vendor_id στο CRM για μελλοντικές αντιστοιχίσεις.</div>
+          </div>
+        </div>
+        <div class="note-box">Αποφεύγει διπλές εγγραφές Vendor στο Books. Ο ΑΦΜ είναι το unique identifier για deduplication.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Summary table -->
+  <div class="summary">
+    <h2>Σύνοψη Αυτοματισμών</h2>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Trigger</th>
+          <th>Action</th>
+          <th>Tool</th>
+          <th>Αυτόματο;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="trigger-label">CRM: Νέα εγγραφή Λογιστήριο</span></td>
+          <td><span class="action-label">Books: Expense/Bill</span></td>
+          <td><code>Zoho Flow</code></td>
+          <td>✅ Πλήρως αυτόματο</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="trigger-label">Books: Expense Approved</span></td>
+          <td><span class="action-label">myDATA: Χαρακτηρισμός + ΜΑΡΚ</span></td>
+          <td><code>Books API</code></td>
+          <td>✅ Πλήρως αυτόματο</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="trigger-label">Books: ΜΑΡΚ ελήφθη</span></td>
+          <td><span class="action-label">CRM: Status → Υποβλήθηκε</span></td>
+          <td><code>Zoho Flow</code></td>
+          <td>✅ Πλήρως αυτόματο</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="trigger-label">Scheduled: 2 μέρες πριν πληρωμή</span></td>
+          <td><span class="action-label">Email: Υπενθύμιση λογιστή</span></td>
+          <td><code>Books Workflow</code></td>
+          <td>✅ Πλήρως αυτόματο</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="trigger-label">Books: Import bank statement</span></td>
+          <td><span class="action-label">CRM: Εξόφληση + reconciliation</span></td>
+          <td><code>Books + Flow</code></td>
+          <td>⚡ Ημι-αυτόματο (import manual)</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="trigger-label">CRM: Νέος ΑΦΜ</span></td>
+          <td><span class="action-label">Books: Νέος Vendor</span></td>
+          <td><code>Zoho Flow</code></td>
+          <td>✅ Πλήρως αυτόματο</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// Auto-open first card on load — already open via HTML class
+</script>
+</body>
+</html>
